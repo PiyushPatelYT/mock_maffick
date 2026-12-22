@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { publicApi } from '../../services/api';
+import { FALLBACK_HOUSES, FALLBACK_EVENTS } from '../../data/fallbackData';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import HouseEventsModal from '../../components/HouseEventsModal';
@@ -16,8 +17,8 @@ export default function CompetitionPage() {
     publicApi.getSiteBundle().then((res) => setBundle(res.data)).catch(() => setBundle(null));
   }, []);
 
-  const houses = (bundle?.houses || []).slice(0, 6);
-  const events = bundle?.events || [];
+  const houses = (bundle?.houses?.length ? bundle.houses : FALLBACK_HOUSES).slice(0, 6);
+  const events = bundle?.events?.length ? bundle.events : FALLBACK_EVENTS;
   const selectedHouseEvents = selectedHouse
     ? events.filter((ev) => ev.house?._id === selectedHouse._id || ev.house === selectedHouse._id)
     : [];

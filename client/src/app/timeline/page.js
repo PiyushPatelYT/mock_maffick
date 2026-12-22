@@ -4,15 +4,18 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin } from 'lucide-react';
 import { publicApi } from '../../services/api';
+import { FALLBACK_DAYS } from '../../data/fallbackData';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import CinematicBackdrop from '../../components/CinematicBackdrop';
 
 export default function TimelinePage() {
-  const [days, setDays] = useState([]);
+  const [days, setDays] = useState(FALLBACK_DAYS);
 
   useEffect(() => {
-    publicApi.getSiteBundle().then((res) => setDays(res.data.campaignDays || [])).catch(() => setDays([]));
+    publicApi.getSiteBundle().then((res) => {
+      if (res.data?.campaignDays?.length) setDays(res.data.campaignDays);
+    }).catch(() => {});
   }, []);
 
   return (

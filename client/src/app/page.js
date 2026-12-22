@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ChevronRight, ArrowDown, Shield, Flame, Crown, Calendar, MapPin } from 'lucide-react';
 import { publicApi } from '../services/api';
+import { FALLBACK_DAYS } from '../data/fallbackData';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import EmberCanvas from '../components/EmberCanvas';
@@ -28,7 +29,7 @@ export default function HomePage() {
   }, []);
 
   const sections = bundle?.sections || {};
-  const campaignDays = bundle?.campaignDays || [];
+  const campaignDays = bundle?.campaignDays?.length ? bundle.campaignDays : FALLBACK_DAYS;
 
   const hero = sections.hero || {
     eyebrow: 'ANNUAL CULTURAL FEST · MANIT BHOPAL',

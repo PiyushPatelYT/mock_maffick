@@ -4,16 +4,19 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, MapPin, Trophy } from 'lucide-react';
 import { publicApi } from '../../services/api';
+import { FALLBACK_EVENTS } from '../../data/fallbackData';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import CinematicBackdrop from '../../components/CinematicBackdrop';
 
 export default function EventsPage() {
-  const [events, setEvents] = useState([]);
+  const [events, setEvents] = useState(FALLBACK_EVENTS);
   const [filter, setFilter] = useState('All');
 
   useEffect(() => {
-    publicApi.getSiteBundle().then((res) => setEvents(res.data.events || [])).catch(() => setEvents([]));
+    publicApi.getSiteBundle().then((res) => {
+      if (res.data?.events?.length) setEvents(res.data.events);
+    }).catch(() => {});
   }, []);
 
   const categories = ['All', ...Array.from(new Set(events.map((e) => e.category).filter(Boolean)))];
