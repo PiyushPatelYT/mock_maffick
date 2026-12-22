@@ -88,6 +88,14 @@ body {
   z-index: 5;
 }
 
+.sword-brand-logo {
+  height: 32px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.55));
+}
+
 .sword-brand-main {
   font-family: var(--font-hero);
   font-size: 1.35rem;
@@ -170,29 +178,34 @@ body {
 
 .sword-link {
   font-family: var(--font-got);
-  font-size: clamp(0.56rem, 0.82vw, 0.74rem);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: clamp(0.58rem, 0.84vw, 0.76rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
-  color: #e8c66a;
-  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.98), 0 0 8px rgba(0, 0, 0, 0.95);
-  padding: 0.14rem 0.32rem;
-  border-radius: 3px;
+  color: #ffffff;
+  background: rgba(5, 8, 22, 0.82);
+  border: 1px solid rgba(168, 85, 247, 0.5);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  padding: 0.22rem 0.52rem;
+  border-radius: 4px;
   white-space: nowrap;
-  transition: color 0.2s ease, text-shadow 0.2s ease, background 0.2s ease;
+  box-shadow: 0 4px 12px rgba(3, 6, 18, 0.85);
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .sword-link:hover {
-  color: #fff4c8;
-  text-shadow: 0 0 12px rgba(232, 198, 106, 0.9), 0 2px 6px rgba(0, 0, 0, 0.98);
-  background: rgba(232, 198, 106, 0.12);
+  color: #ffffff;
+  background: rgba(124, 58, 237, 0.78);
+  border-color: #ef4444;
+  box-shadow: 0 0 14px rgba(220, 38, 38, 0.65);
 }
 
 .sword-link.is-active {
-  color: #fff4c8;
-  border-bottom: 1.5px solid #e8c66a;
-  text-shadow: 0 0 10px rgba(232, 198, 106, 0.75), 0 2px 6px rgba(0, 0, 0, 0.98);
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.9), rgba(124, 58, 237, 0.9));
+  border-color: #ef4444;
+  box-shadow: 0 0 16px rgba(220, 38, 38, 0.75);
 }
 
 /* Layer 3: Animated Scabbard (natural 2000:220 aspect ratio, zero stretching) */

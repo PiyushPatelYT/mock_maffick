@@ -115,8 +115,9 @@ export default function SwordNavbar() {
   return (
     <header className="sword-nav-shell">
       <div className="container sword-nav-bar">
-        {/* Left Brand */}
+        {/* Left Brand with Maffick Logo */}
         <Link href="/" className="sword-brand" aria-label="Maffick 27 Home">
+          <img src="/uploads/maffick-logo.png" alt="Maffick Logo" className="sword-brand-logo" />
           <span className="sword-brand-main">MAFFICK</span>
           <span className="sword-brand-year">’27</span>
         </Link>

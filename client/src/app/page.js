@@ -337,14 +337,15 @@ export default function HomePage() {
               }}
             >
               <img
-                src="/uploads/manit-maffick-map.jpg"
-                alt="Exact location of Maffick Night on MANIT Bhopal campus map"
+                src="/uploads/manit-maffick-map.png"
+                alt="Exact location of Entrance and Maffick Night on MANIT Bhopal campus map"
                 loading="lazy"
                 style={{
                   width: '100%',
                   height: 'auto',
                   display: 'block',
                   borderRadius: '6px',
+                  background: '#050816',
                 }}
               />
             </motion.div>
