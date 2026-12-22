@@ -1,133 +1,118 @@
+'use client';
+
+import { motion, AnimatePresence } from 'framer-motion';
 import { X, Calendar, MapPin, Trophy } from 'lucide-react';
-import SigilIcon from './SigilIcon';
 
 export default function HouseEventsModal({ house, events, onClose }) {
-  if (!house) return null;
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 60,
-        background: 'rgba(4, 4, 6, 0.84)',
-        backdropFilter: 'blur(8px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1.25rem',
-      }}
-    >
-      <div
-        className="got-card"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: 'min(100%, 760px)',
-          maxHeight: '85vh',
-          overflowY: 'auto',
-          borderColor: house.accentColor || 'var(--gold)',
-        }}
-      >
-        <button
+    <AnimatePresence>
+      {house && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           onClick={onClose}
-          aria-label="Close house modal"
           style={{
-            position: 'absolute',
-            top: '1rem',
-            right: '1rem',
-            background: 'transparent',
-            border: '1px solid var(--gold-dim)',
-            color: 'var(--parchment)',
-            width: '36px',
-            height: '36px',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            display: 'grid',
-            placeItems: 'center',
+            position: 'fixed',
+            inset: 0,
+            zIndex: 70,
+            background: 'rgba(3, 5, 16, 0.85)',
+            backdropFilter: 'blur(10px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1.25rem',
           }}
         >
-          <X size={18} />
-        </button>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.75rem' }}>
-          {house.bannerImage ? (
-            <img
-              src={house.bannerImage}
-              alt={house.name}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.94, y: 18 }}
+            transition={{ duration: 0.25 }}
+            className="glass-card"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: 'min(100%, 740px)',
+              maxHeight: '85vh',
+              overflowY: 'auto',
+              position: 'relative',
+              borderColor: house.accentColor || '#a855f7',
+            }}
+          >
+            <button
+              onClick={onClose}
+              aria-label="Close house modal"
               style={{
-                width: '56px',
-                height: '76px',
-                objectFit: 'cover',
-                borderRadius: '4px',
-                border: `1px solid ${house.accentColor || '#C9A227'}`,
+                position: 'absolute',
+                top: '1rem',
+                right: '1rem',
+                background: 'rgba(5,8,22,0.8)',
+                border: '1px solid rgba(168,85,247,0.45)',
+                color: '#f8fafc',
+                width: '36px',
+                height: '36px',
+                borderRadius: '6px',
+                cursor: 'pointer',
+                display: 'grid',
+                placeItems: 'center',
               }}
-            />
-          ) : (
-            <SigilIcon name={house.sigilName} size={30} color={house.accentColor || '#EBD078'} />
-          )}
-          <div>
-            <p className="t-micro" style={{ color: house.accentColor || 'var(--gold)' }}>
-              {house.archetype} • “{house.motto}”
-            </p>
-            <h3 className="t-h3" style={{ fontSize: '1.65rem' }}>{house.name}</h3>
-          </div>
-        </div>
+            >
+              <X size={18} />
+            </button>
 
-        <p className="t-body" style={{ marginBottom: '1.5rem' }}>{house.description}</p>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          {events.length === 0 ? (
-            <p className="t-body">Trials for this house will be proclaimed soon.</p>
-          ) : (
-            events.map((ev) => (
-              <div
-                key={ev._id}
-                style={{
-                  background: 'rgba(8, 9, 13, 0.75)',
-                  border: '1px solid rgba(201, 162, 39, 0.22)',
-                  borderRadius: '6px',
-                  padding: '1.15rem',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
-                  <div>
-                    <span className="t-micro" style={{ fontSize: '0.68rem' }}>{ev.category}</span>
-                    <h4 className="t-h3" style={{ fontSize: '1.2rem', marginTop: '0.15rem' }}>{ev.title}</h4>
-                  </div>
-                  <span className="wax-seal">{ev.status}</span>
-                </div>
-                <p className="t-body" style={{ fontSize: '0.98rem', marginTop: '0.5rem' }}>
-                  {ev.description}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
+              {house.bannerImage && (
+                <img
+                  src={house.bannerImage}
+                  alt={house.name}
+                  style={{ width: '58px', height: '78px', objectFit: 'cover', borderRadius: '6px', border: `1px solid ${house.accentColor || '#a855f7'}` }}
+                />
+              )}
+              <div>
+                <p className="meta-label" style={{ color: house.accentColor || '#c084fc' }}>
+                  {house.archetype} • “{house.motto}”
                 </p>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '1rem',
-                    marginTop: '0.85rem',
-                    fontFamily: 'var(--font-ui)',
-                    fontSize: '0.8rem',
-                    color: 'var(--ash)',
-                  }}
-                >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <Calendar size={14} color="#C9A227" /> {ev.day} • {ev.time}
-                  </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <MapPin size={14} color="#C9A227" /> {ev.venue}
-                  </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <Trophy size={14} color="#C9A227" /> Prize: {ev.prizePool}
-                  </span>
-                </div>
+                <h3 style={{ fontFamily: 'var(--font-got)', fontSize: '1.6rem', color: '#fff', marginTop: '0.2rem' }}>{house.name}</h3>
               </div>
-            ))
-          )}
-        </div>
-      </div>
-    </div>
+            </div>
+
+            <p style={{ color: '#cbd5e1', marginBottom: '1.5rem' }}>{house.description}</p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+              {events.length === 0 ? (
+                <p style={{ color: '#94a3b8' }}>Trials for this house will be proclaimed soon.</p>
+              ) : (
+                events.map((ev) => (
+                  <div
+                    key={ev._id}
+                    style={{
+                      background: 'rgba(5, 8, 22, 0.8)',
+                      border: '1px solid rgba(168, 85, 247, 0.25)',
+                      borderRadius: '8px',
+                      padding: '1.1rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <h4 style={{ fontFamily: 'var(--font-got)', fontSize: '1.15rem', color: '#fff' }}>{ev.title}</h4>
+                      <span className="meta-label" style={{ background: 'rgba(220,38,38,0.3)', padding: '0.2rem 0.6rem', borderRadius: '999px', color: '#f8fafc', border: '1px solid #ef4444' }}>
+                        {ev.status}
+                      </span>
+                    </div>
+                    <p style={{ color: '#94a3b8', fontSize: '0.95rem', marginTop: '0.4rem' }}>{ev.description}</p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '0.75rem', fontSize: '0.8rem', color: '#cbd5e1' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}><Calendar size={14} color="#c084fc" /> {ev.day} • {ev.time}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}><MapPin size={14} color="#ef4444" /> {ev.venue}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}><Trophy size={14} color="#a855f7" /> {ev.prizePool}</span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, ExternalLink } from 'lucide-react';
 import { adminApi } from '../services/api';
 
-const PUBLIC_URL = import.meta.env.VITE_PUBLIC_URL || 'http://localhost:5173';
+const PUBLIC_URL = import.meta.env.VITE_PUBLIC_URL || 'http://localhost:3000';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -51,8 +51,8 @@ export default function AdminLogin() {
 
         <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '1rem' }}>
           <div>
-            <label className="t-micro" style={{ display: 'block', marginBottom: '0.35rem', fontSize: '0.68rem' }}>Council Email</label>
-            <input className="got-input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <label className="t-micro" style={{ display: 'block', marginBottom: '0.35rem', fontSize: '0.68rem' }}>Council ID / Email</label>
+            <input className="got-input" type="text" required placeholder="Any ID or email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div>
             <label className="t-micro" style={{ display: 'block', marginBottom: '0.35rem', fontSize: '0.68rem' }}>Passphrase</label>
@@ -60,7 +60,7 @@ export default function AdminLogin() {
               className="got-input"
               type="password"
               required
-              placeholder="Enter passphrase"
+              placeholder="Any passphrase"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />

@@ -24,7 +24,7 @@ app.use(
 const allowedOrigins = (
   process.env.CLIENT_URLS ||
   process.env.CLIENT_URL ||
-  'http://localhost:5173,http://localhost:5174'
+  'http://localhost:3000,http://localhost:5173,http://localhost:5174'
 )
   .split(',')
   .map((s) => s.trim())

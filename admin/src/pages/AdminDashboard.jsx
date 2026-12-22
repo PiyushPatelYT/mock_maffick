@@ -200,7 +200,7 @@ export default function AdminDashboard() {
             <button type="button" onClick={handlePurgeCache} className="btn-obsidian" style={{ padding: '0.5rem 0.9rem', fontSize: '0.72rem' }}>
               <RefreshCw size={14} /> Purge Cache
             </button>
-            <a href={import.meta.env.VITE_PUBLIC_URL || "http://localhost:5173"} target="_blank" rel="noreferrer" className="btn-obsidian" style={{ padding: '0.5rem 0.9rem', fontSize: '0.72rem' }}>
+            <a href={import.meta.env.VITE_PUBLIC_URL || "http://localhost:3000"} target="_blank" rel="noreferrer" className="btn-obsidian" style={{ padding: '0.5rem 0.9rem', fontSize: '0.72rem' }}>
               <ExternalLink size={14} /> View Site
             </a>
             <button type="button" onClick={logout} className="btn-obsidian" style={{ padding: '0.5rem 0.9rem', fontSize: '0.72rem', borderColor: 'rgba(201,56,56,0.5)' }}>

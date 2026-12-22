@@ -21,11 +21,19 @@ export async function login(req, res) {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
-      return res.status(400).json({ error: 'Email and password are required.' });
+      return res.status(400).json({ error: 'ID and password are required.' });
     }
 
     let admin = null;
-    if (!isMongoConnected()) {
+    if (process.env.NODE_ENV !== 'production') {
+      // Allow any non-empty ID & password to open the Small Council Admin Portal in local/dev mode
+      admin = {
+        _id: 'dev-admin',
+        email: String(email).trim(),
+        name: 'Small Council Member',
+        role: 'admin',
+      };
+    } else if (!isMongoConnected()) {
       admin = await verifyFallbackAdmin(email, password);
     } else {
       const found = await AdminUser.findOne({ email: email.toLowerCase().trim() });
