@@ -15,80 +15,102 @@ const NAV_ITEMS = [
   { href: '/contact', label: 'CONTACT US' },
 ];
 
-const DRAW_DURATION_MS = 1650;
-const SHEATH_DURATION_MS = 1450;
-const INITIAL_DELAY_MS = 650;
+const INITIAL_DELAY_MS = 700;
+const REVEAL_DURATION_MS = 1750;
+const COVER_DURATION_MS = 1550;
 
 export default function SwordNavbar() {
   const pathname = usePathname();
   const prefersReduced = useReducedMotion();
   const { isMuted, toggleMute, playDraw, playSheath } = useSwordAudio(0.28);
 
-  // States: 'SHEATHED' | 'DRAWING' | 'DRAWN' | 'SHEATHING'
-  const [animState, setAnimState] = useState('SHEATHED');
+  // States: 'COVERED' | 'REVEALING' | 'REVEALED' | 'COVERING'
+  const [animState, setAnimState] = useState('COVERED');
+  const [offscreenX, setOffscreenX] = useState(1400);
+  const scabbardRef = useRef(null);
   const timerRef = useRef(null);
 
-  const isDrawn = animState === 'DRAWN';
-  const isAnimating = animState === 'DRAWING' || animState === 'SHEATHING';
+  const isRevealed = animState === 'REVEALED';
+  const isAnimating = animState === 'REVEALING' || animState === 'COVERING';
 
-  const clearPendingTimer = useCallback(() => {
+  // Dynamically calculate exact distance to move scabbard completely off-screen right
+  const updateOffscreenDistance = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    if (scabbardRef.current) {
+      const rect = scabbardRef.current.getBoundingClientRect();
+      // Compute base left (when translateX is 0) or fallback using window.innerWidth
+      const dist = Math.max(window.innerWidth - rect.left + 120, window.innerWidth + 120);
+      setOffscreenX(dist);
+    } else {
+      setOffscreenX(window.innerWidth + 160);
+    }
+  }, []);
+
+  useEffect(() => {
+    updateOffscreenDistance();
+    window.addEventListener('resize', updateOffscreenDistance);
+    return () => window.removeEventListener('resize', updateOffscreenDistance);
+  }, [updateOffscreenDistance]);
+
+  const clearTimer = useCallback(() => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
   }, []);
 
-  const triggerDraw = useCallback(() => {
-    if (animState === 'DRAWING' || animState === 'DRAWN' || animState === 'SHEATHING') return;
-    clearPendingTimer();
-    setAnimState('DRAWING');
+  const triggerReveal = useCallback(() => {
+    if (isAnimating || animState === 'REVEALED') return;
+    clearTimer();
+    updateOffscreenDistance();
+    setAnimState('REVEALING');
     playDraw();
     timerRef.current = setTimeout(() => {
-      setAnimState('DRAWN');
+      setAnimState('REVEALED');
       timerRef.current = null;
-    }, prefersReduced ? 150 : DRAW_DURATION_MS);
-  }, [animState, clearPendingTimer, playDraw, prefersReduced]);
+    }, prefersReduced ? 120 : REVEAL_DURATION_MS);
+  }, [animState, clearTimer, isAnimating, playDraw, prefersReduced, updateOffscreenDistance]);
 
-  const triggerSheath = useCallback(() => {
-    if (animState !== 'DRAWN') return;
-    clearPendingTimer();
-    setAnimState('SHEATHING');
+  const triggerCover = useCallback(() => {
+    if (isAnimating || animState !== 'REVEALED') return;
+    clearTimer();
+    setAnimState('COVERING');
     playSheath();
     timerRef.current = setTimeout(() => {
-      setAnimState('SHEATHED');
+      setAnimState('COVERED');
       timerRef.current = null;
-    }, prefersReduced ? 150 : SHEATH_DURATION_MS);
-  }, [animState, clearPendingTimer, playSheath, prefersReduced]);
+    }, prefersReduced ? 120 : COVER_DURATION_MS);
+  }, [animState, clearTimer, isAnimating, playSheath, prefersReduced]);
 
-  // Initial load: sword inside scabbard, then draw automatically after ~650ms
+  // Automatic opening animation ~700ms after page load
   useEffect(() => {
-    const startTimer = setTimeout(() => {
-      setAnimState('DRAWING');
+    const startId = setTimeout(() => {
+      updateOffscreenDistance();
+      setAnimState('REVEALING');
       playDraw();
       timerRef.current = setTimeout(() => {
-        setAnimState('DRAWN');
+        setAnimState('REVEALED');
         timerRef.current = null;
-      }, prefersReduced ? 150 : DRAW_DURATION_MS);
+      }, prefersReduced ? 120 : REVEAL_DURATION_MS);
     }, prefersReduced ? 100 : INITIAL_DELAY_MS);
 
     return () => {
-      clearTimeout(startTimer);
-      clearPendingTimer();
+      clearTimeout(startId);
+      clearTimer();
     };
-    // Run once on initial mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSwordClick = () => {
+  const handleSwordHandleClick = () => {
     if (isAnimating) return;
-    if (isDrawn) {
-      triggerSheath();
+    if (isRevealed) {
+      triggerCover();
     } else {
-      triggerDraw();
+      triggerReveal();
     }
   };
 
-  const bladeVisible = animState === 'DRAWING' || animState === 'DRAWN';
+  const scabbardOffscreen = animState === 'REVEALING' || animState === 'REVEALED';
 
   return (
     <header className="sword-nav-shell">
@@ -99,103 +121,83 @@ export default function SwordNavbar() {
           <span className="sword-brand-year">’27</span>
         </Link>
 
-        {/* Center Interactive Sword Navigation */}
+        {/* Center Stationary Sword + Animated Scabbard Stage */}
         <nav aria-label="Primary navigation" className="sword-stage">
-          {/* Stationary Scabbard Layer */}
+          {/* LAYER 1: Stationary Sword (NEVER moves, translateX(0) always, natural aspect ratio) */}
+          <img
+            src="/sword/sword.png"
+            alt="Ornate medieval sword"
+            className="sword-stationary-img"
+          />
+
+          {/* Interactive Handle Button over the left handle portion (0%..30%) */}
+          <button
+            type="button"
+            onClick={handleSwordHandleClick}
+            disabled={isAnimating}
+            aria-expanded={isRevealed}
+            aria-busy={isAnimating}
+            aria-label={
+              isRevealed
+                ? 'Sheathe sword and hide navigation'
+                : 'Unsheathe sword and reveal navigation'
+            }
+            title={isRevealed ? 'Click handle to cover sword' : 'Click handle to reveal navigation'}
+            className="sword-handle-hitbox"
+          />
+
+          {/* LAYER 2: Navigation Labels positioned strictly over the sword blade */}
+          <AnimatePresence>
+            {isRevealed && (
+              <motion.ul
+                className="sword-blade-links"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: prefersReduced ? 0.1 : 0.25 }}
+              >
+                {NAV_ITEMS.map((item, idx) => {
+                  const active = pathname === item.href;
+                  return (
+                    <motion.li
+                      key={item.href}
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ delay: prefersReduced ? 0 : idx * 0.06, duration: 0.28 }}
+                    >
+                      <Link
+                        href={item.href}
+                        className={`sword-link ${active ? 'is-active' : ''}`}
+                        aria-current={active ? 'page' : undefined}
+                      >
+                        {item.label}
+                      </Link>
+                    </motion.li>
+                  );
+                })}
+              </motion.ul>
+            )}
+          </AnimatePresence>
+
+          {/* LAYER 3: Animated Scabbard (slides horizontally completely out of viewport) */}
           <motion.img
+            ref={scabbardRef}
             src="/sword/scabbard.png"
             alt=""
             aria-hidden="true"
-            className="sword-scabbard"
-            animate={{
-              opacity: isDrawn ? 0.16 : 0.96,
+            className="sword-scabbard-layer"
+            initial={{ x: 0 }}
+            animate={{ x: scabbardOffscreen ? offscreenX : 0 }}
+            transition={{
+              duration: prefersReduced
+                ? 0.12
+                : scabbardOffscreen
+                  ? REVEAL_DURATION_MS / 1000
+                  : COVER_DURATION_MS / 1000,
+              ease: [0.22, 1, 0.36, 1],
             }}
-            transition={{ duration: 0.45, ease: 'easeOut' }}
           />
-
-          {/* Handle Button (stays on left, toggles draw / sheath) */}
-          <motion.button
-            type="button"
-            onClick={handleSwordClick}
-            disabled={isAnimating}
-            aria-expanded={isDrawn}
-            aria-busy={isAnimating}
-            aria-label={
-              isDrawn
-                ? 'Sheathe sword and hide navigation'
-                : 'Draw sword and reveal navigation'
-            }
-            title={isDrawn ? 'Click handle to sheathe sword' : 'Click handle to draw sword'}
-            className="sword-handle-btn"
-            whileHover={!isAnimating ? { scale: 1.04 } : undefined}
-            whileTap={!isAnimating ? { scale: 0.97 } : undefined}
-          >
-            <img src="/sword/handle.png" alt="Ornate sword handle" className="sword-handle-img" />
-          </motion.button>
-
-          {/* Blade Track (Left -> Right unsheathing, Right -> Left sheathing) */}
-          <div className="sword-blade-track">
-            <motion.div
-              className="sword-blade-runner"
-              initial={{ x: '-102%' }}
-              animate={{ x: bladeVisible ? '0%' : '-102%' }}
-              transition={{
-                duration: prefersReduced
-                  ? 0.15
-                  : bladeVisible
-                    ? DRAW_DURATION_MS / 1000
-                    : SHEATH_DURATION_MS / 1000,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              <img src="/sword/blade.png" alt="" aria-hidden="true" className="sword-blade-img" />
-
-              {/* Metallic reflection shimmer during drawing */}
-              {animState === 'DRAWING' && !prefersReduced && (
-                <motion.div
-                  aria-hidden="true"
-                  className="sword-glint"
-                  initial={{ x: '-60%' }}
-                  animate={{ x: '140%' }}
-                  transition={{ duration: 1.35, ease: 'easeInOut' }}
-                />
-              )}
-            </motion.div>
-
-            {/* Navigation Labels Revealed on the Drawn Blade */}
-            <AnimatePresence>
-              {isDrawn && (
-                <motion.ul
-                  className="sword-links"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: prefersReduced ? 0.1 : 0.35 }}
-                >
-                  {NAV_ITEMS.map((item, idx) => {
-                    const active = pathname === item.href;
-                    return (
-                      <motion.li
-                        key={item.href}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -3 }}
-                        transition={{ delay: prefersReduced ? 0 : idx * 0.055, duration: 0.28 }}
-                      >
-                        <Link
-                          href={item.href}
-                          className={`sword-link ${active ? 'is-active' : ''}`}
-                          aria-current={active ? 'page' : undefined}
-                        >
-                          {item.label}
-                        </Link>
-                      </motion.li>
-                    );
-                  })}
-                </motion.ul>
-              )}
-            </AnimatePresence>
-          </div>
         </nav>
 
         {/* Right Audio Mute/Unmute Control */}
@@ -210,9 +212,9 @@ export default function SwordNavbar() {
         </button>
       </div>
 
-      {/* Responsive Mobile Link Strip (shown below sword on narrow screens when drawn) */}
+      {/* Responsive Mobile Link Strip (shown below sword on narrow screens when revealed) */}
       <AnimatePresence>
-        {isDrawn && (
+        {isRevealed && (
           <motion.ul
             className="sword-mobile-links"
             initial={{ height: 0, opacity: 0 }}
