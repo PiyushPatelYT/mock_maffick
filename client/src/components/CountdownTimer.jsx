@@ -36,9 +36,12 @@ export default function CountdownTimer({ targetDate = '2027-02-12T10:00:00+05:30
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
-        <span className="meta-label" style={{ color: '#cbd5e1' }}>DAY ONE BEGINS IN</span>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', flexWrap: 'wrap' }}>
+        <span className="countdown-label">
+          <span className="countdown-dot" aria-hidden="true" />
+          DAY ONE BEGINS IN
+        </span>
         <button
           type="button"
           onClick={handleShare}
@@ -46,27 +49,29 @@ export default function CountdownTimer({ targetDate = '2027-02-12T10:00:00+05:30
             display: 'inline-flex',
             alignItems: 'center',
             gap: '0.35rem',
-            background: 'rgba(11,17,43,0.75)',
-            border: '1px solid rgba(168,85,247,0.4)',
-            color: '#e2e8f0',
-            padding: '0.25rem 0.65rem',
-            borderRadius: '4px',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '0.64rem',
+            background: 'rgba(15, 16, 42, 0.72)',
+            border: '1px solid rgba(168, 85, 247, 0.4)',
+            color: '#e2dff0',
+            padding: '0.28rem 0.7rem',
+            borderRadius: '2px',
+            fontFamily: 'var(--font-got)',
+            fontSize: '0.62rem',
+            fontWeight: 700,
+            letterSpacing: '0.14em',
             cursor: 'pointer',
           }}
         >
           {copied ? <Check size={12} /> : <Share2 size={12} />}
-          {copied ? 'COPIED LINK' : 'SHARE THE COUNTDOWN'}
+          {copied ? 'COPIED LINK' : 'SHARE'}
         </button>
       </div>
 
       <div className="countdown-grid">
         {[
           { val: left.days, unit: 'DAYS' },
-          { val: left.hrs, unit: 'HRS' },
-          { val: left.min, unit: 'MIN' },
-          { val: left.sec, unit: 'SEC' },
+          { val: left.hrs, unit: 'HOURS' },
+          { val: left.min, unit: 'MINS' },
+          { val: left.sec, unit: 'SECS' },
         ].map((item) => (
           <div key={item.unit} className="countdown-box">
             <div className="countdown-num">{item.val}</div>

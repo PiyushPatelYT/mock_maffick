@@ -1,22 +1,28 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 let hasPlayedThisOpen = false;
 
 export default function Loader() {
   const cvRef = useRef(null);
+  const [mounted, setMounted] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
   const [unmounted, setUnmounted] = useState(false);
   const [showTitle, setShowTitle] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
     const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (RM || hasPlayedThisOpen) {
       setUnmounted(true);
       return;
     }
-    hasPlayedThisOpen = true;
 
     const cv = cvRef.current;
     if (!cv) return;
@@ -319,6 +325,7 @@ export default function Loader() {
 
     function finishLoader() {
       run = false;
+      hasPlayedThisOpen = true;
       setFadingOut(true);
       if (bgAudio) {
         bgAudio.pause();
@@ -582,11 +589,11 @@ export default function Loader() {
         bgAudio.currentTime = 0;
       }
     };
-  }, []);
+  }, [mounted]);
 
-  if (unmounted) return null;
+  if (!mounted || unmounted) return null;
 
-  return (
+  return createPortal(
     <div
       id="ld"
       aria-hidden={fadingOut}
@@ -627,6 +634,7 @@ export default function Loader() {
         <span className="hero-main">MAFFICK</span>
         <span className="hero-year">’27</span>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
