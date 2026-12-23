@@ -11,6 +11,7 @@ import Footer from '../components/Footer';
 import EmberCanvas from '../components/EmberCanvas';
 import CountdownTimer from '../components/CountdownTimer';
 import CinematicBackdrop from '../components/CinematicBackdrop';
+import Loader from '../components/Loader';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 26 },
@@ -84,6 +85,7 @@ export default function HomePage() {
 
   return (
     <div style={{ position: 'relative' }}>
+      <Loader />
       <Navbar />
 
       {/* HERO SECTION */}
