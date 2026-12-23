@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useSwordAudio } from '../hooks/useSwordAudio';
-import TransitionLink from './TransitionLink';
-import { TRANSITION_CONFIG } from '../config/transitionConfig';
+import TransitionLink from './transition/TransitionLink';
+import { TRANSITION_CONFIG } from './transition/transition.config';
 
 const NAV_ITEMS = [
   { href: '/', label: 'HOME' },
@@ -179,7 +179,9 @@ export default function SwordNavbar() {
                             layoutId="nav-active-blob"
                             className="sword-link-blob"
                             transition={
-                              prefersReduced ? { duration: 0 } : TRANSITION_CONFIG.navBlobSpring
+                              prefersReduced
+                                ? { duration: 0 }
+                                : { type: 'spring', stiffness: 340, damping: 20, mass: 0.85 }
                             }
                           />
                         )}

@@ -1,5 +1,5 @@
 import './globals.css';
-import TransitionProvider from '../components/TransitionProvider';
+import TransitionProvider from '../components/transition/TransitionProvider';
 
 export const metadata = {
   title: 'Maffick ’27 — MANIT Bhopal',
