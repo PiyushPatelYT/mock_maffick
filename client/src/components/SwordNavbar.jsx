@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Volume2, VolumeX } from 'lucide-react';
 import { useSwordAudio } from '../hooks/useSwordAudio';
 
 const NAV_ITEMS = [
@@ -22,7 +21,7 @@ const COVER_DURATION_MS = 1550;
 export default function SwordNavbar() {
   const pathname = usePathname();
   const prefersReduced = useReducedMotion();
-  const { isMuted, toggleMute, playDraw, playSheath } = useSwordAudio(0.28);
+  const { playDraw, playSheath } = useSwordAudio(0.28);
 
   // States: 'COVERED' | 'REVEALING' | 'REVEALED' | 'COVERING'
   const [animState, setAnimState] = useState('COVERED');
@@ -200,17 +199,6 @@ export default function SwordNavbar() {
             }}
           />
         </nav>
-
-        {/* Right Audio Mute/Unmute Control */}
-        <button
-          type="button"
-          onClick={toggleMute}
-          aria-label={isMuted ? 'Unmute sword audio' : 'Mute sword audio'}
-          title={isMuted ? 'Unmute sword sound' : 'Mute sword sound'}
-          className="sword-audio-btn"
-        >
-          {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-        </button>
       </div>
 
       {/* Responsive Mobile Link Strip (shown below sword on narrow screens when revealed) */}

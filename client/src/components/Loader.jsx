@@ -6,13 +6,16 @@ export default function Loader() {
   const cvRef = useRef(null);
   const [fadingOut, setFadingOut] = useState(false);
   const [unmounted, setUnmounted] = useState(false);
+  const [showTitle, setShowTitle] = useState(false);
 
   useEffect(() => {
     const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (RM) {
+    const alreadySeen = window.localStorage.getItem('maffick27_loader_seen') === '1';
+    if (RM || alreadySeen) {
       setUnmounted(true);
       return;
     }
+    window.localStorage.setItem('maffick27_loader_seen', '1');
 
     const cv = cvRef.current;
     if (!cv) return;
@@ -63,6 +66,7 @@ export default function Loader() {
     let speedNow = 0;
     let rafId = 0;
     let fadeTimer = null;
+    let titleShown = false;
 
     function size() {
       const d = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -517,6 +521,11 @@ export default function Loader() {
       x.fillStyle = g;
       x.fillRect(0, 0, W, H);
 
+      if (t >= 3200 && !titleShown) {
+        titleShown = true;
+        setShowTitle(true);
+      }
+
       if (t < DUR) {
         rafId = requestAnimationFrame(frame);
       } else {
@@ -581,6 +590,27 @@ export default function Loader() {
         aria-label="Loading animation of a warrior galloping across a battlefield"
         style={{ width: '100%', height: '100%', display: 'block' }}
       />
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          top: '24%',
+          left: '50%',
+          transform: showTitle ? 'translate(-50%, -50%) scale(1)' : 'translate(-50%, -42%) scale(0.95)',
+          opacity: showTitle ? 1 : 0,
+          transition: 'opacity 0.75s ease, transform 0.85s ease',
+          pointerEvents: 'none',
+          display: 'flex',
+          alignItems: 'baseline',
+          justifyContent: 'center',
+          gap: '0.65rem',
+          whiteSpace: 'nowrap',
+          zIndex: 2,
+        }}
+      >
+        <span className="hero-main">MAFFICK</span>
+        <span className="hero-year">’27</span>
+      </div>
     </div>
   );
 }
