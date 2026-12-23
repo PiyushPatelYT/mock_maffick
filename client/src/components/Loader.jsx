@@ -54,27 +54,8 @@ export default function Loader() {
 
     let rd = 0;
     let started = false;
-    const go = () => {
-      if (started) return;
-      if (++rd >= 2) {
-        started = true;
-        start();
-      }
-    };
-
     const BG = new Image();
     const SPR = new Image();
-    BG.onload = go;
-    SPR.onload = go;
-    BG.onerror = go;
-    SPR.onerror = go;
-    BG.src = '/assets/bg.jpg';
-    SPR.src = '/assets/sprite.webp';
-
-    if (BG.complete && SPR.complete && !started) {
-      started = true;
-      start();
-    }
 
     const DUR = 5000;
     let W, H, sc, ox, oy;
@@ -565,7 +546,25 @@ export default function Loader() {
       rafId = requestAnimationFrame(frame);
     }
 
-    // Handled above before setting src
+    const go = () => {
+      if (started) return;
+      if (++rd >= 2) {
+        started = true;
+        start();
+      }
+    };
+
+    BG.onload = go;
+    SPR.onload = go;
+    BG.onerror = go;
+    SPR.onerror = go;
+    BG.src = '/assets/bg.jpg';
+    SPR.src = '/assets/sprite.webp';
+
+    if (BG.complete && SPR.complete && !started) {
+      started = true;
+      start();
+    }
 
     return () => {
       run = false;
@@ -576,6 +575,8 @@ export default function Loader() {
       window.removeEventListener('keydown', onGesture);
       BG.onload = null;
       SPR.onload = null;
+      BG.onerror = null;
+      SPR.onerror = null;
       if (bgAudio) {
         bgAudio.pause();
         bgAudio.currentTime = 0;
