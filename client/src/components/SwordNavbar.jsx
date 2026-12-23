@@ -1,10 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useSwordAudio } from '../hooks/useSwordAudio';
+import TransitionLink from './TransitionLink';
+import { TRANSITION_CONFIG } from '../config/transitionConfig';
 
 const NAV_ITEMS = [
   { href: '/', label: 'HOME' },
@@ -115,11 +116,11 @@ export default function SwordNavbar() {
     <header className="sword-nav-shell">
       <div className="container sword-nav-bar">
         {/* Left Brand with Maffick Logo */}
-        <Link href="/" className="sword-brand" aria-label="Maffick 27 Home">
+        <TransitionLink href="/" className="sword-brand" aria-label="Maffick 27 Home">
           <img src="/uploads/maffick-logo.png" alt="Maffick Logo" className="sword-brand-logo" />
           <span className="sword-brand-main">MAFFICK</span>
           <span className="sword-brand-year">’27</span>
-        </Link>
+        </TransitionLink>
 
         {/* Center Stationary Sword + Animated Scabbard Stage */}
         <nav aria-label="Primary navigation" className="sword-stage">
@@ -161,18 +162,29 @@ export default function SwordNavbar() {
                   return (
                     <motion.li
                       key={item.href}
+                      style={{ position: 'relative' }}
                       initial={{ opacity: 0, y: 3 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
                       transition={{ delay: prefersReduced ? 0 : idx * 0.06, duration: 0.28 }}
                     >
-                      <Link
+                      <TransitionLink
                         href={item.href}
                         className={`sword-link ${active ? 'is-active' : ''}`}
+                        style={{ position: 'relative', zIndex: 1, display: 'inline-block' }}
                         aria-current={active ? 'page' : undefined}
                       >
+                        {active && (
+                          <motion.span
+                            layoutId="nav-active-blob"
+                            className="sword-link-blob"
+                            transition={
+                              prefersReduced ? { duration: 0 } : TRANSITION_CONFIG.navBlobSpring
+                            }
+                          />
+                        )}
                         {item.label}
-                      </Link>
+                      </TransitionLink>
                     </motion.li>
                   );
                 })}
@@ -215,13 +227,13 @@ export default function SwordNavbar() {
               const active = pathname === item.href;
               return (
                 <li key={item.href}>
-                  <Link
+                  <TransitionLink
                     href={item.href}
                     className={`sword-link ${active ? 'is-active' : ''}`}
                     aria-current={active ? 'page' : undefined}
                   >
                     {item.label}
-                  </Link>
+                  </TransitionLink>
                 </li>
               );
             })}

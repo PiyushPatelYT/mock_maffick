@@ -15,6 +15,11 @@
   --text-muted: #94a3b8;
   --border-glow: rgba(168, 85, 247, 0.34);
 
+  /* Theme-agnostic Transition CSS Variables */
+  --primary: var(--red-crimson);
+  --secondary: var(--purple-royal);
+  --background: var(--bg-abyss);
+
   /* Fonts matching uploaded Retina 9.0 layout + GoT accents */
   --font-hero: 'Anton', Impact, sans-serif;
   --font-script: 'Kaushan Script', cursive;
@@ -203,9 +208,59 @@ body {
 
 .sword-link.is-active {
   color: #ffffff;
-  background: linear-gradient(135deg, rgba(220, 38, 38, 0.9), rgba(124, 58, 237, 0.9));
-  border-color: #ef4444;
+  border-color: transparent;
+  background: transparent;
+}
+
+.sword-link-blob {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border: 1px solid var(--primary);
   box-shadow: 0 0 16px rgba(220, 38, 38, 0.75);
+  z-index: -1;
+}
+
+@keyframes staggerRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.transition-page-shell main h1,
+.transition-page-shell main h2,
+.transition-page-shell main .glass-card,
+.transition-page-shell main .house-card,
+.transition-page-shell main .legend-art-card {
+  animation: staggerRiseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.transition-page-shell main .glass-card:nth-child(2),
+.transition-page-shell main .house-card:nth-child(2),
+.transition-page-shell main .legend-art-card:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.transition-page-shell main .glass-card:nth-child(3),
+.transition-page-shell main .house-card:nth-child(3),
+.transition-page-shell main .legend-art-card:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transition-page-shell main h1,
+  .transition-page-shell main h2,
+  .transition-page-shell main .glass-card,
+  .transition-page-shell main .house-card,
+  .transition-page-shell main .legend-art-card {
+    animation: none;
+  }
 }
 
 /* Layer 3: Animated Scabbard (natural 2000:220 aspect ratio, zero stretching) */

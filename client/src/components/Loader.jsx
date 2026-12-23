@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+let hasPlayedThisOpen = false;
+
 export default function Loader() {
   const cvRef = useRef(null);
   const [fadingOut, setFadingOut] = useState(false);
@@ -10,12 +12,11 @@ export default function Loader() {
 
   useEffect(() => {
     const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const alreadySeen = window.localStorage.getItem('maffick27_loader_seen') === '1';
-    if (RM || alreadySeen) {
+    if (RM || hasPlayedThisOpen) {
       setUnmounted(true);
       return;
     }
-    window.localStorage.setItem('maffick27_loader_seen', '1');
+    hasPlayedThisOpen = true;
 
     const cv = cvRef.current;
     if (!cv) return;

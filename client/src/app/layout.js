@@ -1,4 +1,5 @@
 import './globals.css';
+import TransitionProvider from '../components/TransitionProvider';
 
 export const metadata = {
   title: 'Maffick ’27 — MANIT Bhopal',
@@ -16,7 +17,9 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <TransitionProvider>{children}</TransitionProvider>
+      </body>
     </html>
   );
 }
