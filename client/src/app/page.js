@@ -92,11 +92,11 @@ export default function HomePage() {
       <header
         style={{
           position: 'relative',
-          minHeight: '92vh',
+          minHeight: '100vh',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          paddingTop: 'clamp(3rem, 7vw, 5.5rem)',
+          paddingTop: 'clamp(6rem, 9vw, 7.5rem)',
           paddingBottom: '1.75rem',
           overflow: 'hidden',
           borderBottom: '1px solid rgba(124, 58, 237, 0.35)',
@@ -104,9 +104,9 @@ export default function HomePage() {
       >
         <CinematicBackdrop
           imageUrl={hero.imageUrl || '/uploads/dragon-battle-bg.jpg'}
-          opacity={0.92}
+          opacity={1}
           duration={26}
-          overlay="linear-gradient(90deg, rgba(6,11,38,0.62) 0%, rgba(18,12,48,0.28) 48%, rgba(6,11,38,0.12) 100%), linear-gradient(180deg, rgba(6,11,38,0.12) 0%, rgba(5,8,22,0.75) 100%)"
+          overlay="linear-gradient(90deg, rgba(5,8,22,0.52) 0%, rgba(5,8,22,0.18) 45%, rgba(5,8,22,0.04) 100%), linear-gradient(180deg, rgba(5,8,22,0.15) 0%, rgba(5,8,22,0.58) 100%)"
         />
         <EmberCanvas density={52} />
 

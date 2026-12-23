@@ -45,14 +45,11 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(circle at 18% 12%, rgba(124, 58, 237, 0.22), transparent 42%),
-    radial-gradient(circle at 82% 28%, rgba(220, 38, 38, 0.18), transparent 45%),
-    var(--bg-abyss);
+  background: var(--bg-abyss);
   min-height: 100vh;
   overflow-x: hidden;
   line-height: 1.6;
-  padding-top: 104px;
+  padding-top: 0;
 }
 
 .container {
@@ -68,10 +65,9 @@ body {
   right: 0;
   z-index: 60;
   overflow: visible;
-  background: linear-gradient(180deg, rgba(5, 8, 22, 0.94) 0%, rgba(11, 17, 43, 0.86) 100%);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(124, 58, 237, 0.35);
-  box-shadow: 0 10px 32px rgba(3, 6, 18, 0.78);
+  background: linear-gradient(180deg, rgba(5, 8, 22, 0.85) 0%, rgba(5, 8, 22, 0.45) 100%);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(124, 58, 237, 0.25);
 }
 
 .sword-nav-bar {
@@ -79,7 +75,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  height: 104px;
+  height: 76px;
   overflow: visible;
 }
 
@@ -317,10 +313,7 @@ body {
 
 @media (max-width: 860px) {
   .sword-nav-bar {
-    height: 80px;
-  }
-  body {
-    padding-top: 80px;
+    height: 68px;
   }
   .sword-blade-links {
     display: none;
@@ -495,6 +488,10 @@ body {
 .section-pad {
   padding-block: clamp(4rem, 7vw, 6.5rem);
   position: relative;
+}
+
+main.section-pad {
+  padding-top: clamp(6.5rem, 9vw, 8rem);
 }
 
 .section-h2 {
