@@ -42,14 +42,22 @@ html {
   background: var(--bg-abyss);
   color: var(--text-white);
   font-family: var(--font-ui);
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
   background: var(--bg-abyss);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
   line-height: 1.6;
   padding-top: 0;
+}
+
+.slice-page-shell {
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 .container {
@@ -64,7 +72,8 @@ body {
   left: 0;
   right: 0;
   z-index: 60;
-  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
   background: linear-gradient(180deg, rgba(5, 8, 22, 0.85) 0%, rgba(5, 8, 22, 0.45) 100%);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(124, 58, 237, 0.25);
@@ -312,8 +321,16 @@ body {
 }
 
 @media (max-width: 860px) {
+  .container {
+    width: min(100% - 1.5rem, 1220px);
+  }
   .sword-nav-bar {
     height: 68px;
+    gap: 0.5rem;
+  }
+  .sword-stage {
+    min-width: 0;
+    flex: 1;
   }
   .sword-blade-links {
     display: none;
