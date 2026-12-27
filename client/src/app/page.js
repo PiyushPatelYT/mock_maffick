@@ -99,14 +99,15 @@ export default function HomePage() {
           paddingTop: 'clamp(6rem, 9vw, 7.5rem)',
           paddingBottom: '1.75rem',
           overflow: 'hidden',
-          borderBottom: '1px solid rgba(124, 58, 237, 0.35)',
+          borderBottom: '1px solid var(--border)',
         }}
       >
         <CinematicBackdrop
           imageUrl={hero.imageUrl || '/uploads/dragon-battle-bg.jpg'}
           opacity={1}
           duration={26}
-          overlay="linear-gradient(90deg, rgba(5,8,22,0.52) 0%, rgba(5,8,22,0.18) 45%, rgba(5,8,22,0.04) 100%), linear-gradient(180deg, rgba(5,8,22,0.15) 0%, rgba(5,8,22,0.58) 100%)"
+          scrim="rgba(20, 17, 15, 0.34)"
+          vignette
         />
         <EmberCanvas density={52} />
 
@@ -119,20 +120,20 @@ export default function HomePage() {
           >
             <span
               style={{
-                background: 'rgba(220, 38, 38, 0.3)',
-                border: '1px solid #dc2626',
-                color: '#f8fafc',
+                background: 'var(--primary)',
+                border: '1px solid var(--gold)',
+                color: 'var(--text)',
                 fontFamily: 'var(--font-mono)',
                 fontSize: '0.68rem',
                 fontWeight: 700,
                 letterSpacing: '0.14em',
                 padding: '0.28rem 0.7rem',
-                borderRadius: '4px',
+                borderRadius: '2px',
               }}
             >
               {hero.badgeText || 'REGISTRATIONS OPEN'}
             </span>
-            <span className="meta-label" style={{ color: '#e2e8f0' }}>
+            <span className="meta-label" style={{ color: 'var(--text)' }}>
               {hero.eyebrow || 'ANNUAL CULTURAL FEST · MANIT BHOPAL'}
             </span>
           </motion.div>
@@ -199,11 +200,11 @@ export default function HomePage() {
             alignItems: 'center',
             marginTop: '2.5rem',
             paddingTop: '1rem',
-            borderTop: '1px solid rgba(124,58,237,0.28)',
+            borderTop: '1px solid var(--border)',
           }}
         >
-          <span className="meta-label" style={{ color: '#94a3b8' }}>IG @MAFFICKMANIT · MANIT BHOPAL</span>
-          <a href="#introduction" className="meta-label" style={{ color: '#cbd5e1', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+          <span className="meta-label" style={{ color: 'var(--muted)' }}>IG @MAFFICKMANIT · MANIT BHOPAL</span>
+          <a href="#introduction" className="meta-label" style={{ color: 'var(--gold)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
             SCROLL TO ENTER <ArrowDown size={13} />
           </a>
         </div>
@@ -225,21 +226,21 @@ export default function HomePage() {
             <div>
               <p className="meta-label">{realm.eyebrow}</p>
               <h2 className="section-h2" style={{ marginTop: '0.4rem', marginBottom: '0.85rem' }}>{realm.title}</h2>
-              <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', color: '#c084fc', marginBottom: '0.85rem' }}>
+              <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.35rem', color: 'var(--gold)', marginBottom: '0.85rem' }}>
                 {realm.subtitle}
               </p>
-              <p style={{ color: '#cbd5e1', maxWidth: '60ch', lineHeight: 1.7 }}>{realm.body}</p>
+              <p style={{ color: 'var(--muted)', maxWidth: '60ch', lineHeight: 1.7 }}>{realm.body}</p>
             </div>
 
-            <div className="glass-card" style={{ textAlign: 'center', borderColor: 'rgba(220,38,38,0.4)' }}>
+            <div className="glass-card" style={{ textAlign: 'center' }}>
               <p className="meta-label" style={{ marginBottom: '1.25rem' }}>THE REALM IN NUMBERS</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem' }}>
                 {(realm.metadata?.stats || []).map((st) => (
                   <div key={st.label}>
-                    <p style={{ fontFamily: 'var(--font-hero)', fontSize: 'clamp(2rem, 3.5vw, 3rem)', color: '#ef4444' }}>
+                    <p style={{ fontFamily: 'var(--font-hero)', fontSize: 'clamp(2rem, 3.5vw, 3rem)', color: 'var(--gold)' }}>
                       {st.value}
                     </p>
-                    <p className="meta-label" style={{ color: '#94a3b8', marginTop: '0.2rem' }}>{st.label}</p>
+                    <p className="meta-label" style={{ color: 'var(--muted)', marginTop: '0.2rem' }}>{st.label}</p>
                   </div>
                 ))}
               </div>
@@ -266,21 +267,21 @@ export default function HomePage() {
                       style={{
                         width: '48px',
                         height: '48px',
-                        borderRadius: '50%',
+                        borderRadius: '2px',
                         margin: '0 auto 0.85rem',
                         display: 'grid',
                         placeItems: 'center',
-                        background: 'linear-gradient(135deg, rgba(220,38,38,0.42), rgba(124,58,237,0.48))',
-                        border: '1px solid rgba(168,85,247,0.6)',
+                        background: 'var(--primary)',
+                        border: '1px solid var(--gold)',
                       }}
                     >
-                      <Icon size={22} color="#f8fafc" />
+                      <Icon size={22} color="var(--text)" />
                     </div>
                     <p className="meta-label">{card.subtitle}</p>
-                    <h3 style={{ fontFamily: 'var(--font-got)', fontSize: '1.3rem', marginTop: '0.35rem', marginBottom: '0.45rem', color: '#fff' }}>
+                    <h3 style={{ fontFamily: 'var(--font-got)', fontSize: '1.3rem', marginTop: '0.35rem', marginBottom: '0.45rem', color: 'var(--text)' }}>
                       {card.title}
                     </h3>
-                    <p style={{ color: '#cbd5e1', fontSize: '0.94rem' }}>{card.description}</p>
+                    <p style={{ color: 'var(--muted)', fontSize: '0.94rem' }}>{card.description}</p>
                   </div>
                 </motion.div>
               );
@@ -300,29 +301,29 @@ export default function HomePage() {
         style={{
           position: 'relative',
           overflow: 'hidden',
-          background: 'linear-gradient(180deg, rgba(5,8,22,0.96) 0%, rgba(11,17,43,0.85) 100%)',
-          borderTop: '1px solid rgba(124,58,237,0.28)',
+          background: 'var(--bg)',
+          borderTop: '1px solid var(--border)',
         }}
       >
         <div className="container">
           <div className="grid-2" style={{ alignItems: 'center', gap: '2rem' }}>
             <div>
-              <p className="meta-label" style={{ color: '#ef4444' }}>EXACT LOCATION · PRO-NIGHT ARENA</p>
+              <p className="meta-label" style={{ color: 'var(--gold)' }}>EXACT LOCATION · PRO-NIGHT ARENA</p>
               <h2 className="section-h2" style={{ marginTop: '0.4rem', marginBottom: '0.85rem' }}>
                 Where Maffick Night Unfolds
               </h2>
-              <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.3rem', color: '#c084fc', marginBottom: '0.85rem' }}>
+              <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.3rem', color: 'var(--gold)', marginBottom: '0.85rem' }}>
                 Central Quadrangle & Main Ground — Marked by the Crimson Pin
               </p>
-              <p style={{ color: '#cbd5e1', lineHeight: 1.7, marginBottom: '1.25rem' }}>
+              <p style={{ color: 'var(--muted)', lineHeight: 1.7, marginBottom: '1.25rem' }}>
                 Follow the red marker inside the MANIT Bhopal campus map to reach the Maffick Night Throne Arena—home to headline Pro-Shows, live concerts, and the grand coronation.
               </p>
-              <div className="glass-card" style={{ padding: '1.15rem', borderLeft: '4px solid #dc2626', display: 'grid', gap: '0.45rem' }}>
+              <div className="glass-card" style={{ padding: '1.15rem', borderLeft: '3px solid var(--primary)', display: 'grid', gap: '0.45rem' }}>
                 <span className="meta-label">MAFFICK NIGHT PINPOINT</span>
-                <p style={{ fontFamily: 'var(--font-got)', color: '#fff', fontSize: '1.05rem' }}>
+                <p style={{ fontFamily: 'var(--font-got)', color: 'var(--text)', fontSize: '1.05rem' }}>
                   MANIT Central Arena (Red Marker), Link Road No. 3, Bhopal
                 </p>
-                <p style={{ color: '#94a3b8', fontSize: '0.86rem' }}>
+                <p style={{ color: 'var(--muted)', fontSize: '0.86rem' }}>
                   Gates open 6:00 PM onwards · Entry via Delegate Royal Pass
                 </p>
               </div>
@@ -334,8 +335,8 @@ export default function HomePage() {
               transition={{ duration: 0.3 }}
               style={{
                 padding: '0.75rem',
-                borderColor: 'rgba(220, 38, 38, 0.55)',
-                background: 'rgba(5, 8, 22, 0.92)',
+                borderColor: 'var(--border)',
+                background: 'var(--surface)',
               }}
             >
               <img
@@ -346,8 +347,8 @@ export default function HomePage() {
                   width: '100%',
                   height: 'auto',
                   display: 'block',
-                  borderRadius: '6px',
-                  background: '#050816',
+                  borderRadius: '2px',
+                  background: 'var(--bg)',
                 }}
               />
             </motion.div>
@@ -362,7 +363,7 @@ export default function HomePage() {
         whileInView="visible"
         viewport={{ once: true, amount: 0.15 }}
         variants={fadeUp}
-        style={{ position: 'relative', overflow: 'hidden', borderBlock: '1px solid rgba(124,58,237,0.3)' }}
+        style={{ position: 'relative', overflow: 'hidden', borderBlock: '1px solid var(--border)' }}
       >
         <CinematicBackdrop imageUrl="/uploads/got-winterfell.jpg" opacity={0.42} duration={28} />
         <div className="container" style={{ maxWidth: '900px', position: 'relative', zIndex: 2 }}>
@@ -391,7 +392,7 @@ export default function HomePage() {
           </div>
 
           {activeDayObj && (
-            <div className="glass-card" style={{ borderLeft: '4px solid #dc2626' }}>
+            <div className="glass-card" style={{ borderLeft: '3px solid var(--primary)' }}>
               <div style={{ marginBottom: '1rem' }}>
                 <span className="meta-label">{activeDayObj.label} • {activeDayObj.title}</span>
               </div>
@@ -406,9 +407,9 @@ export default function HomePage() {
                       flexWrap: 'wrap',
                       gap: '0.5rem',
                       padding: '0.75rem 1rem',
-                      background: 'rgba(5, 8, 22, 0.78)',
-                      borderRadius: '6px',
-                      border: '1px solid rgba(124,58,237,0.25)',
+                      background: 'var(--bg)',
+                      borderRadius: '2px',
+                      border: '1px solid var(--border)',
                     }}
                   >
                     <div>
@@ -416,10 +417,10 @@ export default function HomePage() {
                         <Calendar size={11} style={{ verticalAlign: 'middle', marginRight: '0.3rem' }} />
                         {item.time} • {item.houseTag}
                       </span>
-                      <p style={{ fontFamily: 'var(--font-got)', color: '#fff', fontSize: '0.98rem', marginTop: '0.15rem' }}>{item.title}</p>
+                      <p style={{ fontFamily: 'var(--font-got)', color: 'var(--text)', fontSize: '0.98rem', marginTop: '0.15rem' }}>{item.title}</p>
                     </div>
-                    <span style={{ fontSize: '0.78rem', color: '#cbd5e1', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                      <MapPin size={13} color="#ef4444" /> {item.venue}
+                    <span style={{ fontSize: '0.78rem', color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                      <MapPin size={13} color="var(--ember)" /> {item.venue}
                     </span>
                   </div>
                 ))}
@@ -443,7 +444,7 @@ export default function HomePage() {
           <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
             <p className="meta-label">{sponsors.eyebrow}</p>
             <h2 className="section-h2" style={{ marginTop: '0.3rem' }}>{sponsors.title}</h2>
-            <p style={{ color: '#94a3b8', marginTop: '0.4rem' }}>{sponsors.subtitle}</p>
+            <p style={{ color: 'var(--muted)', marginTop: '0.4rem' }}>{sponsors.subtitle}</p>
           </div>
 
           <div className="grid-3">
@@ -457,8 +458,8 @@ export default function HomePage() {
                 transition={{ delay: idx * 0.06 }}
                 style={{ textAlign: 'center', padding: '1.5rem' }}
               >
-                <p className="meta-label" style={{ color: '#ef4444' }}>{sp.tier}</p>
-                <p style={{ fontFamily: 'var(--font-got)', fontSize: '1.2rem', color: '#fff', marginTop: '0.4rem' }}>
+                <p className="meta-label" style={{ color: 'var(--gold)' }}>{sp.tier}</p>
+                <p style={{ fontFamily: 'var(--font-got)', fontSize: '1.2rem', color: 'var(--text)', marginTop: '0.4rem' }}>
                   {sp.name}
                 </p>
               </motion.div>

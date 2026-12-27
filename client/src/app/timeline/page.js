@@ -27,7 +27,7 @@ export default function TimelinePage() {
           <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
             <p className="meta-label">FULL CAMPAIGN SCHEDULE</p>
             <h1 className="section-h2" style={{ marginTop: '0.3rem' }}>Maffick ’27 Timeline</h1>
-            <p style={{ color: '#94a3b8', marginTop: '0.5rem' }}>
+            <p style={{ color: 'var(--muted)', marginTop: '0.5rem' }}>
               Every battle, showcase, and Pro-Night across all three days.
             </p>
           </div>
@@ -40,11 +40,11 @@ export default function TimelinePage() {
                 initial={{ opacity: 0, y: 22 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.1 }}
-                style={{ borderLeft: '4px solid #dc2626' }}
+                style={{ borderLeft: '3px solid var(--primary)' }}
               >
                 <span className="meta-label">{day.label}</span>
-                <h2 style={{ fontFamily: 'var(--font-got)', fontSize: '1.5rem', color: '#fff', marginTop: '0.2rem' }}>{day.title}</h2>
-                <p style={{ color: '#94a3b8', fontSize: '0.94rem', marginBottom: '1.25rem' }}>{day.subtitle}</p>
+                <h2 style={{ fontFamily: 'var(--font-got)', fontSize: '1.5rem', color: 'var(--text)', marginTop: '0.2rem' }}>{day.title}</h2>
+                <p style={{ color: 'var(--muted)', fontSize: '0.94rem', marginBottom: '1.25rem' }}>{day.subtitle}</p>
                 <div style={{ display: 'grid', gap: '0.75rem' }}>
                   {day.items.map((item, i) => (
                     <div
@@ -56,9 +56,9 @@ export default function TimelinePage() {
                         flexWrap: 'wrap',
                         gap: '0.5rem',
                         padding: '0.85rem 1rem',
-                        background: 'rgba(5, 8, 22, 0.78)',
-                        borderRadius: '6px',
-                        border: '1px solid rgba(124,58,237,0.25)',
+                        background: 'var(--bg)',
+                        borderRadius: '2px',
+                        border: '1px solid var(--border)',
                       }}
                     >
                       <div>
@@ -66,10 +66,10 @@ export default function TimelinePage() {
                           <Calendar size={12} style={{ verticalAlign: 'middle', marginRight: '0.3rem' }} />
                           {item.time} • {item.houseTag}
                         </span>
-                        <p style={{ fontFamily: 'var(--font-got)', color: '#fff', fontSize: '1.02rem', marginTop: '0.15rem' }}>{item.title}</p>
+                        <p style={{ fontFamily: 'var(--font-got)', color: 'var(--text)', fontSize: '1.02rem', marginTop: '0.15rem' }}>{item.title}</p>
                       </div>
-                      <span style={{ fontSize: '0.8rem', color: '#cbd5e1', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
-                        <MapPin size={14} color="#ef4444" /> {item.venue}
+                      <span style={{ fontSize: '0.8rem', color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                        <MapPin size={14} color="var(--ember)" /> {item.venue}
                       </span>
                     </div>
                   ))}

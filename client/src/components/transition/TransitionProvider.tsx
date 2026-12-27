@@ -220,9 +220,7 @@ export default function TransitionProvider({ children }: { children: React.React
             const orderIdx = direction === 1 ? idx : TRANSITION_CONFIG.panelCount - 1 - idx;
             const delaySec = (orderIdx * TRANSITION_CONFIG.staggerMs) / 1000;
             const isOdd = idx % 2 === 0; // 1st, 3rd, 5th, 7th
-            const bg = isOdd
-              ? 'linear-gradient(180deg, var(--secondary), var(--primary))'
-              : 'linear-gradient(180deg, var(--background), var(--secondary))';
+            const bg = isOdd ? 'var(--primary)' : 'var(--surface)';
 
             const targetY =
               phase === 'covering' || phase === 'covered' ? '0%' : '101%';
@@ -265,15 +263,14 @@ export default function TransitionProvider({ children }: { children: React.React
               pointerEvents: 'none',
             }}
           >
-            <span
+              <span
               style={{
                 fontFamily: 'var(--font-got)',
                 fontSize: 'clamp(2.2rem, 6vw, 5rem)',
                 fontWeight: 800,
                 letterSpacing: '0.18em',
                 textTransform: 'uppercase',
-                color: 'var(--text-white)',
-                textShadow: '0 8px 32px rgba(0, 0, 0, 0.75)',
+                color: 'var(--text)',
               }}
             >
               {targetLabel}

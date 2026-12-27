@@ -32,7 +32,7 @@ export default function CompetitionPage() {
           <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
             <p className="meta-label">COMPETITION · SIX GREAT HOUSES</p>
             <h1 className="section-h2" style={{ marginTop: '0.4rem' }}>Choose Your House</h1>
-            <p style={{ color: '#94a3b8', marginTop: '0.5rem' }}>
+            <p style={{ color: 'var(--muted)', marginTop: '0.5rem' }}>
               Six iconic Houses of Westeros. Tap a banner to inspect its competitions and prize pool.
             </p>
           </div>
@@ -49,30 +49,29 @@ export default function CompetitionPage() {
                   initial={{ opacity: 0, y: 24 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.08 }}
-                  style={{ borderTop: `3px solid ${house.accentColor || '#a855f7'}` }}
                 >
                   {house.bannerImage && <img src={house.bannerImage} alt={house.name} />}
                   <div className="house-card-overlay">
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
-                      <span className="meta-label" style={{ color: house.accentColor || '#c084fc' }}>
+                      <span className="meta-label" style={{ color: 'var(--gold)' }}>
                         {house.archetype}
                       </span>
                       <span
                         className="meta-label"
                         style={{
-                          background: 'rgba(220,38,38,0.32)',
-                          border: '1px solid #ef4444',
-                          color: '#f8fafc',
+                          background: 'var(--primary)',
+                          border: '1px solid var(--gold)',
+                          color: 'var(--text)',
                           padding: '0.18rem 0.55rem',
-                          borderRadius: '999px',
+                          borderRadius: '2px',
                           fontSize: '0.6rem',
                         }}
                       >
                         {count} {count === 1 ? 'Trial' : 'Trials'}
                       </span>
                     </div>
-                    <h2 style={{ fontFamily: 'var(--font-got)', fontSize: '1.35rem', color: '#fff' }}>{house.name}</h2>
-                    <p style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', color: '#cbd5e1', marginTop: '0.2rem' }}>
+                    <h2 style={{ fontFamily: 'var(--font-got)', fontSize: '1.35rem', color: 'var(--text)' }}>{house.name}</h2>
+                    <p style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', color: 'var(--muted)', marginTop: '0.2rem' }}>
                       “{house.motto}”
                     </p>
                   </div>

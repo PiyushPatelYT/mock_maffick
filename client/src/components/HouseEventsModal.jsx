@@ -18,8 +18,7 @@ export default function HouseEventsModal({ house, events, onClose }) {
             position: 'fixed',
             inset: 0,
             zIndex: 70,
-            background: 'rgba(3, 5, 16, 0.85)',
-            backdropFilter: 'blur(10px)',
+            background: 'rgba(20, 17, 15, 0.88)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -38,7 +37,7 @@ export default function HouseEventsModal({ house, events, onClose }) {
               maxHeight: '85vh',
               overflowY: 'auto',
               position: 'relative',
-              borderColor: house.accentColor || '#a855f7',
+              borderColor: 'var(--gold)',
             }}
           >
             <button
@@ -48,12 +47,12 @@ export default function HouseEventsModal({ house, events, onClose }) {
                 position: 'absolute',
                 top: '1rem',
                 right: '1rem',
-                background: 'rgba(5,8,22,0.8)',
-                border: '1px solid rgba(168,85,247,0.45)',
-                color: '#f8fafc',
+                background: 'var(--bg)',
+                border: '1px solid var(--border)',
+                color: 'var(--text)',
                 width: '36px',
                 height: '36px',
-                borderRadius: '6px',
+                borderRadius: '2px',
                 cursor: 'pointer',
                 display: 'grid',
                 placeItems: 'center',
@@ -67,44 +66,44 @@ export default function HouseEventsModal({ house, events, onClose }) {
                 <img
                   src={house.bannerImage}
                   alt={house.name}
-                  style={{ width: '58px', height: '78px', objectFit: 'cover', borderRadius: '6px', border: `1px solid ${house.accentColor || '#a855f7'}` }}
+                  style={{ width: '58px', height: '78px', objectFit: 'cover', borderRadius: '2px', border: '1px solid var(--gold)' }}
                 />
               )}
               <div>
-                <p className="meta-label" style={{ color: house.accentColor || '#c084fc' }}>
+                <p className="meta-label" style={{ color: 'var(--gold)' }}>
                   {house.archetype} • “{house.motto}”
                 </p>
-                <h3 style={{ fontFamily: 'var(--font-got)', fontSize: '1.6rem', color: '#fff', marginTop: '0.2rem' }}>{house.name}</h3>
+                <h3 style={{ fontFamily: 'var(--font-got)', fontSize: '1.6rem', color: 'var(--text)', marginTop: '0.2rem' }}>{house.name}</h3>
               </div>
             </div>
 
-            <p style={{ color: '#cbd5e1', marginBottom: '1.5rem' }}>{house.description}</p>
+            <p style={{ color: 'var(--muted)', marginBottom: '1.5rem' }}>{house.description}</p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
               {events.length === 0 ? (
-                <p style={{ color: '#94a3b8' }}>Trials for this house will be proclaimed soon.</p>
+                <p style={{ color: 'var(--muted)' }}>Trials for this house will be proclaimed soon.</p>
               ) : (
                 events.map((ev) => (
                   <div
                     key={ev._id}
                     style={{
-                      background: 'rgba(5, 8, 22, 0.8)',
-                      border: '1px solid rgba(168, 85, 247, 0.25)',
-                      borderRadius: '8px',
+                      background: 'var(--bg)',
+                      border: '1px solid var(--border)',
+                      borderRadius: '2px',
                       padding: '1.1rem',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                      <h4 style={{ fontFamily: 'var(--font-got)', fontSize: '1.15rem', color: '#fff' }}>{ev.title}</h4>
-                      <span className="meta-label" style={{ background: 'rgba(220,38,38,0.3)', padding: '0.2rem 0.6rem', borderRadius: '999px', color: '#f8fafc', border: '1px solid #ef4444' }}>
+                      <h4 style={{ fontFamily: 'var(--font-got)', fontSize: '1.15rem', color: 'var(--text)' }}>{ev.title}</h4>
+                      <span className="meta-label" style={{ background: 'var(--primary)', padding: '0.2rem 0.6rem', borderRadius: '2px', color: 'var(--text)', border: '1px solid var(--gold)' }}>
                         {ev.status}
                       </span>
                     </div>
-                    <p style={{ color: '#94a3b8', fontSize: '0.95rem', marginTop: '0.4rem' }}>{ev.description}</p>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '0.75rem', fontSize: '0.8rem', color: '#cbd5e1' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}><Calendar size={14} color="#c084fc" /> {ev.day} • {ev.time}</span>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}><MapPin size={14} color="#ef4444" /> {ev.venue}</span>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}><Trophy size={14} color="#a855f7" /> {ev.prizePool}</span>
+                    <p style={{ color: 'var(--muted)', fontSize: '0.95rem', marginTop: '0.4rem' }}>{ev.description}</p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '0.75rem', fontSize: '0.8rem', color: 'var(--text)' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}><Calendar size={14} color="var(--gold)" /> {ev.day} • {ev.time}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}><MapPin size={14} color="var(--ember)" /> {ev.venue}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}><Trophy size={14} color="var(--gold)" /> {ev.prizePool}</span>
                     </div>
                   </div>
                 ))

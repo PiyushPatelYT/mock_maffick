@@ -60,14 +60,14 @@ export default function EventsPage() {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span className="meta-label">{ev.category}</span>
-                  <span className="meta-label" style={{ color: '#ef4444' }}>{ev.status}</span>
+                  <span className="meta-label" style={{ color: 'var(--ember)' }}>{ev.status}</span>
                 </div>
-                <h2 style={{ fontFamily: 'var(--font-got)', fontSize: '1.2rem', color: '#fff' }}>{ev.title}</h2>
-                <p style={{ color: '#94a3b8', fontSize: '0.94rem' }}>{ev.description}</p>
-                <div style={{ marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid rgba(168,85,247,0.2)', display: 'flex', flexWrap: 'wrap', gap: '0.85rem', fontSize: '0.78rem', color: '#cbd5e1' }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Calendar size={13} color="#c084fc" /> {ev.day} • {ev.time}</span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><MapPin size={13} color="#ef4444" /> {ev.venue}</span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Trophy size={13} color="#a855f7" /> {ev.prizePool}</span>
+                <h2 style={{ fontFamily: 'var(--font-got)', fontSize: '1.2rem', color: 'var(--text)' }}>{ev.title}</h2>
+                <p style={{ color: 'var(--muted)', fontSize: '0.94rem' }}>{ev.description}</p>
+                <div style={{ marginTop: 'auto', paddingTop: '0.75rem', borderTop: '1px solid var(--border)', display: 'flex', flexWrap: 'wrap', gap: '0.85rem', fontSize: '0.78rem', color: 'var(--text)' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Calendar size={13} color="var(--gold)" /> {ev.day} • {ev.time}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><MapPin size={13} color="var(--ember)" /> {ev.venue}</span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Trophy size={13} color="var(--gold)" /> {ev.prizePool}</span>
                 </div>
               </motion.article>
             ))}

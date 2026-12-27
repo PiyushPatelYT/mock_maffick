@@ -3,14 +3,14 @@
 import { motion } from 'framer-motion';
 
 /**
- * Animated Ken-Burns Game of Thrones background layer.
+ * Animated Ken-Burns Game of Thrones background layer with flat dark scrim & dark vignette.
  */
 export default function CinematicBackdrop({
   imageUrl,
   opacity = 0.55,
   duration = 22,
-  overlay = 'linear-gradient(180deg, rgba(5,8,22,0.72) 0%, rgba(11,17,43,0.48) 48%, rgba(5,8,22,0.88) 100%)',
-  tint = false,
+  scrim = 'rgba(20, 17, 15, 0.55)',
+  vignette = true,
 }) {
   return (
     <div
@@ -34,26 +34,17 @@ export default function CinematicBackdrop({
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           opacity,
-          filter: 'brightness(1.12) contrast(1.06)',
+          filter: 'brightness(1.06) contrast(1.06)',
         }}
       />
       <div
         style={{
           position: 'absolute',
           inset: 0,
-          background: overlay,
+          background: scrim,
         }}
       />
-      {tint && (
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'radial-gradient(circle at 15% 20%, rgba(124, 58, 237, 0.16), transparent 50%), radial-gradient(circle at 85% 80%, rgba(220, 38, 38, 0.14), transparent 50%)',
-          }}
-        />
-      )}
+      {vignette && <div className="hero-vignette" />}
     </div>
   );
 }

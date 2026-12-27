@@ -25,7 +25,7 @@ export default function EmberCanvas({ density = 46 }) {
       vy: -(Math.random() * 0.75 + 0.25),
       vx: (Math.random() - 0.5) * 0.35,
       alpha: Math.random() * 0.65 + 0.25,
-      hue: Math.random() > 0.4 ? 0 : 272, // pure crimson red & royal purple embers
+      hue: Math.random() > 0.45 ? 10 : 40, // ember & antique gold embers
     }));
 
     const tick = () => {

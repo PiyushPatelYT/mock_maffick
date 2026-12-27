@@ -601,7 +601,7 @@ export default function Loader() {
         position: 'fixed',
         inset: 0,
         zIndex: 9999,
-        background: '#050818',
+        background: 'var(--bg)',
         opacity: fadingOut ? 0 : 1,
         pointerEvents: fadingOut ? 'none' : 'auto',
         transition: 'opacity 0.4s ease',

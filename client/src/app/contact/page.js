@@ -73,9 +73,9 @@ export default function ContactPage() {
                 <div
                   style={{
                     padding: '0.8rem 1rem',
-                    borderRadius: '6px',
-                    background: status.type === 'success' ? 'rgba(16,185,129,0.2)' : 'rgba(220,38,38,0.25)',
-                    border: `1px solid ${status.type === 'success' ? '#10b981' : '#ef4444'}`,
+                    borderRadius: '2px',
+                    background: status.type === 'success' ? 'var(--raised)' : 'var(--primary)',
+                    border: `1px solid ${status.type === 'success' ? 'var(--gold)' : 'var(--ember)'}`,
                   }}
                 >
                   {status.message}
@@ -89,14 +89,14 @@ export default function ContactPage() {
 
             <div className="grid-2" style={{ gap: '1rem' }}>
               <div className="glass-card" style={{ padding: '1.2rem', display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                <Mail size={20} color="#c084fc" />
+                <Mail size={20} color="var(--gold)" />
                 <div>
                   <p className="meta-label">EMAIL</p>
                   <p style={{ fontSize: '0.92rem' }}>maffick@manit.ac.in</p>
                 </div>
               </div>
               <div className="glass-card" style={{ padding: '1.2rem', display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                <Phone size={20} color="#ef4444" />
+                <Phone size={20} color="var(--ember)" />
                 <div>
                   <p className="meta-label">CAMPUS</p>
                   <p style={{ fontSize: '0.92rem' }}>MANIT Campus, Link Road No. 3, Bhopal</p>
