@@ -15,6 +15,14 @@
   --secondary: var(--surface);
   --background: var(--bg);
 
+  /* 3D Events Scene Theme Roles */
+  --stage-light: var(--raised);
+  --stage-dark: var(--bg);
+  --ink-on-light: var(--text);
+  --ink-on-dark: var(--text);
+  --accent: var(--gold);
+  --accent-strong: var(--primary);
+
   /* Fonts */
   --font-hero: 'Anton', Impact, sans-serif;
   --font-script: 'Kaushan Script', cursive;
