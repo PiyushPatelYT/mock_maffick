@@ -613,7 +613,7 @@ export default function EventsScene() {
 
   return (
     <>
-      <div style={{ minHeight: webglFailed ? 'auto' : '700vh', position: 'relative' }}>
+      <div style={{ minHeight: webglFailed ? 'auto' : '110vh', position: 'relative' }}>
         {/* Stage background with uploaded King's Landing image */}
         <div
           ref={bgRef}
@@ -907,7 +907,7 @@ export default function EventsScene() {
         aria-labelledby="kingdom-events-heading"
         style={{
           position: 'relative',
-          zIndex: 5,
+          zIndex: 15,
           background: 'var(--bg)',
           borderTop: '1px solid var(--border)',
           padding: 'clamp(4rem, 7vw, 6rem) 5vw',
