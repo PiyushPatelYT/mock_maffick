@@ -25,8 +25,8 @@ export default function EventsScene() {
   const [activeIndex, setActiveIndex] = useState(-1);
   const [webglFailed, setWebglFailed] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [catFilter, setCatFilter] = useState('All');
+  const [catFilter, setCatFilter] = useState('All Events');
+  const [showAllGrid, setShowAllGrid] = useState(false);
   const [stageLabel, setStageLabel] = useState('STAGE 01 · THE ORBIT');
   const { step: stepScroll } = useScrollProgress(reducedMotion);
 
@@ -498,19 +498,157 @@ export default function EventsScene() {
     };
   }, [reducedMotion, stepScroll]);
 
+  const categories = ['All Events', ...Array.from(new Set(EVENTS_DATA.map((e) => e.category)))];
+  const filteredEvents = EVENTS_DATA.map((ev, idx) => ({ ev, idx })).filter(
+    ({ ev }) => catFilter === 'All Events' || ev.category === catFilter
+  );
+  const featuredItem = filteredEvents[0];
+  const rightBentoItems = filteredEvents.slice(1, 5);
+  const extraItems = showAllGrid ? filteredEvents.slice(5) : [];
+
+  const renderEventCard = (ev: (typeof EVENTS_DATA)[number], idx: number, isFeatured: boolean) => (
+    <article key={`${ev.title}-${idx}`} className={`kingdom-card${isFeatured ? ' is-featured' : ''}`}>
+      <img src={ev.image} alt={ev.title} className="kingdom-card-bg" loading="lazy" />
+      <div className="kingdom-card-scrim" aria-hidden="true" />
+      <div className="kingdom-card-content">
+        <div>
+          <span
+            style={{
+              display: 'inline-block',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '10px',
+              fontWeight: 700,
+              letterSpacing: '0.16em',
+              textTransform: 'uppercase',
+              color: 'var(--text)',
+              background: isFeatured ? 'var(--primary)' : 'var(--raised)',
+              border: '1px solid var(--gold)',
+              borderRadius: '2px',
+              padding: '4px 10px',
+              marginBottom: isFeatured ? '1.25rem' : '0.85rem',
+            }}
+          >
+            {ev.category}
+          </span>
+
+          <h3
+            style={{
+              fontFamily: 'var(--font-serif)',
+              fontSize: isFeatured ? 'clamp(1.75rem, 2.8vw, 2.45rem)' : '1.35rem',
+              fontWeight: 600,
+              lineHeight: 1.15,
+              color: 'var(--text)',
+              marginBottom: '0.6rem',
+            }}
+          >
+            {ev.title}
+          </h3>
+
+          <p
+            style={{
+              fontFamily: 'var(--font-ui)',
+              fontSize: isFeatured ? '0.98rem' : '0.88rem',
+              lineHeight: 1.55,
+              color: 'var(--muted)',
+              display: '-webkit-box',
+              WebkitLineClamp: isFeatured ? 3 : 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+            }}
+          >
+            {ev.description}
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+            flexWrap: 'wrap',
+            paddingTop: '0.75rem',
+            borderTop: '1px solid var(--border)',
+          }}
+        >
+          <div style={{ display: 'grid', gap: '0.2rem' }}>
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '11px',
+                letterSpacing: '0.08em',
+                color: 'var(--gold)',
+              }}
+            >
+              {ev.day} · {ev.time}
+            </span>
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '11px',
+                letterSpacing: '0.06em',
+                color: 'var(--muted)',
+              }}
+            >
+              {ev.venue}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setActiveIndex(idx)}
+            className="btn-crimson"
+            style={{
+              padding: '0.52rem 1rem',
+              fontSize: '0.72rem',
+              letterSpacing: '0.12em',
+            }}
+          >
+            View Event →
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+
   return (
-    <div style={{ minHeight: webglFailed ? 'auto' : '700vh', position: 'relative' }}>
-      {/* Stage background */}
-      <div
-        ref={bgRef}
-        aria-hidden="true"
-        style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'var(--stage-light)',
-          zIndex: 0,
-        }}
-      />
+    <>
+      <div style={{ minHeight: webglFailed ? 'auto' : '700vh', position: 'relative' }}>
+        {/* Stage background with uploaded King's Landing image */}
+        <div
+          ref={bgRef}
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'var(--stage-light)',
+            zIndex: 0,
+            overflow: 'hidden',
+          }}
+        >
+          <img
+            src="/events/events-bg.jpg"
+            alt=""
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: 'center',
+              opacity: 0.34,
+              pointerEvents: 'none',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'rgba(20, 17, 15, 0.45)',
+              pointerEvents: 'none',
+            }}
+          />
+        </div>
 
       {/* Scroll progress bar */}
       <div
@@ -581,7 +719,11 @@ export default function EventsScene() {
 
           <button
             type="button"
-            onClick={() => setDrawerOpen((v) => !v)}
+            onClick={() =>
+              document
+                .getElementById('events-directory')
+                ?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })
+            }
             style={{
               pointerEvents: 'auto',
               fontFamily: 'var(--font-got)',
@@ -590,78 +732,15 @@ export default function EventsScene() {
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
               color: 'var(--text)',
-              background: drawerOpen ? 'var(--accent-strong)' : 'var(--surface)',
+              background: 'var(--surface)',
               border: '1px solid var(--gold)',
               borderRadius: '2px',
               padding: '7px 14px',
               cursor: 'pointer',
             }}
           >
-            {drawerOpen ? 'CLOSE DIRECTORY ×' : 'BROWSE ALL 30 EVENTS'}
+            VIEW DIRECTORY ↓
           </button>
-        </div>
-      )}
-
-      {/* Slide-down Events Directory Drawer */}
-      {drawerOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            top: '138px',
-            left: '4vw',
-            right: '4vw',
-            bottom: '54px',
-            zIndex: 25,
-            background: 'var(--bg)',
-            border: '1px solid var(--gold)',
-            borderRadius: '2px',
-            padding: '1.5rem',
-            overflowY: 'auto',
-          }}
-        >
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.25rem' }}>
-            {['All', ...Array.from(new Set(EVENTS_DATA.map((e) => e.category)))].map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCatFilter(cat)}
-                className={catFilter === cat ? 'btn-crimson' : 'btn-glass'}
-                style={{ padding: '0.4rem 0.85rem', fontSize: '11px' }}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid-3">
-            {EVENTS_DATA.map((ev, idx) => ({ ev, idx }))
-              .filter(({ ev }) => catFilter === 'All' || ev.category === catFilter)
-              .map(({ ev, idx }) => (
-                <button
-                  key={ev.title}
-                  type="button"
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    setActiveIndex(idx);
-                  }}
-                  className="glass-card"
-                  style={{ textAlign: 'left', cursor: 'pointer', padding: '1rem', display: 'grid', gap: '0.45rem' }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span className="meta-label">{ev.category}</span>
-                    <span className="meta-label" style={{ color: 'var(--muted)' }}>
-                      {String(idx + 1).padStart(2, '0')} / 30
-                    </span>
-                  </div>
-                  <p style={{ fontFamily: 'var(--font-got)', fontSize: '1.05rem', color: 'var(--text)' }}>
-                    {ev.title}
-                  </p>
-                  <p style={{ fontFamily: 'var(--font-serif)', fontSize: '0.92rem', color: 'var(--muted)' }}>
-                    {ev.day} · {ev.time} · {ev.venue}
-                  </p>
-                </button>
-              ))}
-          </div>
         </div>
       )}
 
@@ -820,6 +899,178 @@ export default function EventsScene() {
         ))}
       </ol>
 
+      {/* All Event Directory below the 3D Orbit */}
+      </div>
+
+      <section
+        id="events-directory"
+        aria-labelledby="kingdom-events-heading"
+        style={{
+          position: 'relative',
+          zIndex: 5,
+          background: 'var(--bg)',
+          borderTop: '1px solid var(--border)',
+          padding: 'clamp(4rem, 7vw, 6rem) 5vw',
+          overflow: 'hidden',
+        }}
+      >
+        <img
+          src="/events/events-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition: 'center top',
+            opacity: 0.2,
+            pointerEvents: 'none',
+            zIndex: 0,
+          }}
+        />
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'rgba(20, 17, 15, 0.8)',
+            pointerEvents: 'none',
+            zIndex: 1,
+          }}
+        />
+
+        <div style={{ position: 'relative', zIndex: 2, maxWidth: '1280px', marginInline: 'auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: '2.25rem' }}>
+            <h2
+              id="kingdom-events-heading"
+              className="section-h2"
+              style={{ marginBottom: '0.5rem' }}
+            >
+              THE KINGDOM’S <span style={{ color: 'var(--gold)' }}>EVENTS</span>
+            </h2>
+            <p
+              style={{
+                fontFamily: 'var(--font-serif)',
+                fontSize: '1.1rem',
+                color: 'var(--muted)',
+                letterSpacing: '0.03em',
+              }}
+            >
+              Discover. Participate. Celebrate.
+            </p>
+          </div>
+
+          {/* Category Filter Tabs */}
+          <div className="kingdom-tabs" role="tablist" aria-label="Filter events by category">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={catFilter === cat}
+                onClick={() => {
+                  setCatFilter(cat);
+                  setShowAllGrid(false);
+                }}
+                className={`kingdom-tab${catFilter === cat ? ' is-active' : ''}`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {/* 5-Card Bento Grid */}
+          {featuredItem && (
+            <div className="kingdom-bento">
+              {renderEventCard(featuredItem.ev, featuredItem.idx, true)}
+              <div className="kingdom-bento-right">
+                {rightBentoItems.map(({ ev, idx }) => renderEventCard(ev, idx, false))}
+              </div>
+            </div>
+          )}
+
+          {/* Expanded Remaining Events Grid */}
+          {extraItems.length > 0 && (
+            <div className="grid-3" style={{ marginTop: '1.5rem' }}>
+              {extraItems.map(({ ev, idx }) => renderEventCard(ev, idx, false))}
+            </div>
+          )}
+
+          {/* Bottom Strip */}
+          <div className="kingdom-footer-bar">
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.75rem',
+                padding: '0.65rem 1.15rem',
+                background: 'var(--surface)',
+                border: '1px solid var(--border)',
+                borderRadius: '2px',
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: '11px',
+                  letterSpacing: '0.12em',
+                  textTransform: 'uppercase',
+                  color: 'var(--muted)',
+                }}
+              >
+                Total Events
+              </span>
+              <span
+                style={{
+                  fontFamily: 'var(--font-got)',
+                  fontSize: '1.35rem',
+                  fontWeight: 800,
+                  color: 'var(--gold)',
+                }}
+              >
+                {filteredEvents.length}
+              </span>
+            </div>
+
+            <div
+              style={{
+                flex: '1 1 220px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '1rem',
+              }}
+            >
+              <div style={{ flex: 1, height: '1px', background: 'var(--border)' }} />
+              <span
+                style={{
+                  fontFamily: 'var(--font-got)',
+                  fontSize: '0.72rem',
+                  letterSpacing: '0.26em',
+                  color: 'var(--gold)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                THREE DAYS. ONE KINGDOM.
+              </span>
+              <div style={{ flex: 1, height: '1px', background: 'var(--border)' }} />
+            </div>
+
+            {filteredEvents.length > 5 && (
+              <button
+                type="button"
+                onClick={() => setShowAllGrid((v) => !v)}
+                className="btn-glass"
+                style={{ padding: '0.7rem 1.35rem', fontSize: '0.75rem' }}
+              >
+                {showAllGrid ? 'Show Less ↑' : `View All ${filteredEvents.length} Events →`}
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
       <EventModal
         events={EVENTS_DATA}
         activeIndex={activeIndex}
@@ -827,6 +1078,6 @@ export default function EventsScene() {
         onSelect={setActiveIndex}
         reducedMotion={reducedMotion}
       />
-    </div>
+    </>
   );
 }
