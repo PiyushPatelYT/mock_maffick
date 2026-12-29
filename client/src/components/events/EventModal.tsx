@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FestEvent } from '../../data/events';
 
 interface EventModalProps {
@@ -20,7 +20,17 @@ export default function EventModal({
 }: EventModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const lastFocusRef = useRef<HTMLElement | null>(null);
+  const [rsvpMap, setRsvpMap] = useState<Record<string, boolean>>({});
   const isOpen = activeIndex >= 0 && activeIndex < events.length;
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('maffick27_rsvp');
+      if (saved) setRsvpMap(JSON.parse(saved));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -51,6 +61,19 @@ export default function EventModal({
   if (!isOpen) return null;
 
   const event = events[activeIndex];
+  const isComing = Boolean(rsvpMap[event.title]);
+
+  const toggleComing = () => {
+    setRsvpMap((prev) => {
+      const next = { ...prev, [event.title]: !prev[event.title] };
+      try {
+        window.localStorage.setItem('maffick27_rsvp', JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   return (
     <div
@@ -63,202 +86,266 @@ export default function EventModal({
         zIndex: 80,
         background: 'var(--stage-dark)',
         color: 'var(--ink-on-dark)',
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-        overflowY: 'auto',
-        transition: reducedMotion ? 'none' : 'opacity 0.3s ease',
+        display: 'flex',
+        flexDirection: 'column',
+        transition: reducedMotion ? 'none' : 'opacity 0.25s ease',
       }}
     >
-      <button
-        ref={closeBtnRef}
-        type="button"
-        onClick={onClose}
-        aria-label="Close"
-        style={{
-          position: 'fixed',
-          right: '18px',
-          top: '88px',
-          zIndex: 82,
-          fontFamily: 'var(--font-got)',
-          fontWeight: 700,
-          fontSize: '11px',
-          letterSpacing: '0.16em',
-          textTransform: 'uppercase',
-          color: 'var(--ink-on-dark)',
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: '2px',
-          padding: '10px 16px',
-          cursor: 'pointer',
-        }}
-      >
-        Close ×
-      </button>
-
+      {/* Top Bar: Counter (left) & Close (right) matching reference */}
       <div
         style={{
-          display: 'grid',
-          placeItems: 'center',
-          padding: '7rem 4vw 2rem',
-          minHeight: 0,
-        }}
-      >
-        <img
-          src={event.image}
-          alt={event.title}
-          style={{
-            maxWidth: '100%',
-            maxHeight: '76vh',
-            objectFit: 'contain',
-            border: '1px solid var(--border)',
-            borderRadius: '2px',
-          }}
-        />
-      </div>
-
-      <div
-        style={{
-          padding: '6rem 5vw 4rem 2vw',
           display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '14px 24px',
+          borderBottom: '1px solid var(--border)',
+          background: 'var(--bg)',
+          flexShrink: 0,
         }}
       >
         <span
           style={{
-            alignSelf: 'flex-start',
-            background: 'var(--accent-strong)',
-            border: '1px solid var(--accent)',
-            color: 'var(--ink-on-dark)',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '12px',
+            fontWeight: 700,
+            letterSpacing: '0.16em',
+            color: 'var(--accent)',
+          }}
+        >
+          {String(activeIndex + 1).padStart(2, '0')} / {events.length}
+        </span>
+
+        <button
+          ref={closeBtnRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          style={{
             fontFamily: 'var(--font-got)',
             fontWeight: 700,
             fontSize: '11px',
             letterSpacing: '0.16em',
-            padding: '4px 10px',
-            borderRadius: '2px',
             textTransform: 'uppercase',
-          }}
-        >
-          {event.category}
-        </span>
-
-        <h2
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontWeight: 500,
-            fontSize: 'clamp(32px, 4.6vw, 62px)',
-            lineHeight: 1.05,
-            margin: '16px 0 22px',
             color: 'var(--ink-on-dark)',
+            background: 'var(--surface)',
+            border: '1px solid var(--border)',
+            borderRadius: '2px',
+            padding: '8px 14px',
+            cursor: 'pointer',
           }}
         >
-          {event.title}
-        </h2>
+          CLOSE ×
+        </button>
+      </div>
 
-        <dl
+      {/* Main Split Content: Large Image Left + Event Details Right */}
+      <div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+          overflowY: 'auto',
+        }}
+      >
+        {/* Left Image Pane */}
+        <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'auto 1fr',
-            gap: '10px 20px',
-            marginBottom: '20px',
+            placeItems: 'center',
+            padding: '24px',
+            background: 'var(--bg)',
+            borderRight: '1px solid var(--border)',
           }}
         >
-          <dt
+          <img
+            src={event.image}
+            alt={event.title}
             style={{
-              color: 'var(--accent)',
-              fontFamily: 'var(--font-got)',
-              fontWeight: 700,
-              fontSize: '11px',
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              paddingTop: '5px',
-            }}
-          >
-            When
-          </dt>
-          <dd style={{ margin: 0, fontSize: '20px', fontFamily: 'var(--font-serif)' }}>
-            {event.day} · {event.time}
-          </dd>
-
-          <dt
-            style={{
-              color: 'var(--accent)',
-              fontFamily: 'var(--font-got)',
-              fontWeight: 700,
-              fontSize: '11px',
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              paddingTop: '5px',
-            }}
-          >
-            Venue
-          </dt>
-          <dd style={{ margin: 0, fontSize: '20px', fontFamily: 'var(--font-serif)' }}>
-            {event.venue}
-          </dd>
-
-          <dt
-            style={{
-              color: 'var(--accent)',
-              fontFamily: 'var(--font-got)',
-              fontWeight: 700,
-              fontSize: '11px',
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              paddingTop: '5px',
-            }}
-          >
-            No.
-          </dt>
-          <dd style={{ margin: 0, fontSize: '20px', fontFamily: 'var(--font-serif)', color: 'var(--accent)' }}>
-            {String(activeIndex + 1).padStart(2, '0')} of {events.length}
-          </dd>
-        </dl>
-
-        <p style={{ color: 'var(--muted)', maxWidth: '44ch', fontFamily: 'var(--font-serif)', fontSize: '18px' }}>
-          {event.description}
-        </p>
-
-        <nav style={{ display: 'flex', gap: '10px', marginTop: '28px' }}>
-          <button
-            type="button"
-            onClick={() => onSelect((activeIndex - 1 + events.length) % events.length)}
-            style={{
-              fontFamily: 'var(--font-got)',
-              fontWeight: 700,
-              fontSize: '11px',
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              color: 'var(--ink-on-dark)',
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
+              width: '100%',
+              maxHeight: '76vh',
+              objectFit: 'contain',
               borderRadius: '2px',
-              padding: '11px 16px',
-              cursor: 'pointer',
             }}
-          >
-            ← Previous
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelect((activeIndex + 1) % events.length)}
+          />
+        </div>
+
+        {/* Right Info Pane */}
+        <div
+          style={{
+            padding: '2.25rem 2.5rem',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: '1.5rem',
+            background: 'var(--surface)',
+          }}
+        >
+          <div>
+            <span
+              style={{
+                display: 'inline-block',
+                background: 'var(--accent-strong)',
+                border: '1px solid var(--accent)',
+                color: 'var(--ink-on-dark)',
+                fontFamily: 'var(--font-got)',
+                fontWeight: 700,
+                fontSize: '10px',
+                letterSpacing: '0.16em',
+                padding: '4px 10px',
+                borderRadius: '2px',
+                textTransform: 'uppercase',
+                marginBottom: '14px',
+              }}
+            >
+              {event.category}
+            </span>
+
+            <h2
+              style={{
+                fontFamily: 'var(--font-serif)',
+                fontWeight: 500,
+                fontSize: 'clamp(30px, 3.8vw, 52px)',
+                lineHeight: 1.06,
+                marginBottom: '22px',
+                color: 'var(--ink-on-dark)',
+              }}
+            >
+              {event.title}
+            </h2>
+
+            {/* Ruled Spec Rows matching uploaded reference */}
+            <div style={{ display: 'grid', borderTop: '1px solid var(--border)', marginBottom: '20px' }}>
+              {[
+                { label: 'CATEGORY', value: event.category },
+                { label: 'TIMING', value: `${event.day} · ${event.time}` },
+                { label: 'LOCATION', value: event.venue },
+                { label: 'PRIZE POOL', value: event.prizePool },
+              ].map((row) => (
+                <div
+                  key={row.label}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'baseline',
+                    gap: '1rem',
+                    paddingBlock: '10px',
+                    borderBottom: '1px solid var(--border)',
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '11px',
+                      letterSpacing: '0.16em',
+                      textTransform: 'uppercase',
+                      color: 'var(--muted)',
+                    }}
+                  >
+                    {row.label}
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-got)',
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                      color: row.label === 'PRIZE POOL' ? 'var(--accent)' : 'var(--ink-on-dark)',
+                      textAlign: 'right',
+                    }}
+                  >
+                    {row.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <p
+              style={{
+                color: 'var(--muted)',
+                fontFamily: 'var(--font-serif)',
+                fontSize: '18px',
+                lineHeight: 1.55,
+                marginBottom: '22px',
+              }}
+            >
+              {event.description}
+            </p>
+
+            {/* Interactive "I AM COMING" button */}
+            <button
+              type="button"
+              onClick={toggleComing}
+              style={{
+                width: '100%',
+                fontFamily: 'var(--font-got)',
+                fontWeight: 700,
+                fontSize: '12px',
+                letterSpacing: '0.16em',
+                textTransform: 'uppercase',
+                padding: '13px 18px',
+                borderRadius: '2px',
+                cursor: 'pointer',
+                color: 'var(--ink-on-dark)',
+                background: isComing ? 'var(--raised)' : 'var(--accent-strong)',
+                border: '1px solid var(--accent)',
+              }}
+            >
+              {isComing ? '✓ I AM COMING · SPOT SAVED' : 'I AM COMING'}
+            </button>
+          </div>
+
+          {/* Bottom Prev / Next Controls */}
+          <nav
             style={{
-              fontFamily: 'var(--font-got)',
-              fontWeight: 700,
-              fontSize: '11px',
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              color: 'var(--ink-on-dark)',
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: '2px',
-              padding: '11px 16px',
-              cursor: 'pointer',
+              display: 'flex',
+              justifyContent: 'space-between',
+              gap: '10px',
+              paddingTop: '14px',
+              borderTop: '1px solid var(--border)',
             }}
           >
-            Next →
-          </button>
-        </nav>
+            <button
+              type="button"
+              onClick={() => onSelect((activeIndex - 1 + events.length) % events.length)}
+              style={{
+                fontFamily: 'var(--font-got)',
+                fontWeight: 700,
+                fontSize: '11px',
+                letterSpacing: '0.16em',
+                textTransform: 'uppercase',
+                color: 'var(--ink-on-dark)',
+                background: 'var(--bg)',
+                border: '1px solid var(--border)',
+                borderRadius: '2px',
+                padding: '10px 16px',
+                cursor: 'pointer',
+              }}
+            >
+              ← PREV
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelect((activeIndex + 1) % events.length)}
+              style={{
+                fontFamily: 'var(--font-got)',
+                fontWeight: 700,
+                fontSize: '11px',
+                letterSpacing: '0.16em',
+                textTransform: 'uppercase',
+                color: 'var(--ink-on-dark)',
+                background: 'var(--bg)',
+                border: '1px solid var(--border)',
+                borderRadius: '2px',
+                padding: '10px 16px',
+                cursor: 'pointer',
+              }}
+            >
+              NEXT →
+            </button>
+          </nav>
+        </div>
       </div>
     </div>
   );

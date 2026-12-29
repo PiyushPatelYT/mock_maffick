@@ -25,6 +25,9 @@ export default function EventsScene() {
   const [activeIndex, setActiveIndex] = useState(-1);
   const [webglFailed, setWebglFailed] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [catFilter, setCatFilter] = useState('All');
+  const [stageLabel, setStageLabel] = useState('STAGE 01 · THE ORBIT');
   const { step: stepScroll } = useScrollProgress(reducedMotion);
 
   useEffect(() => {
@@ -445,6 +448,13 @@ export default function EventsScene() {
       starMat.opacity = 0.85 * sm(0.74, 0.95, spCurrent);
 
       const phase = getPhase();
+      const nextStageLabel =
+        phase === 'A'
+          ? 'STAGE 01 · THE ORBIT'
+          : phase === 'B'
+            ? 'STAGE 02 · THE ARCHIVE'
+            : 'STAGE 03 · CONSTELLATION';
+      setStageLabel((prev) => (prev === nextStageLabel ? prev : nextStageLabel));
       if (hint1Ref.current) {
         hint1Ref.current.textContent =
           phase === 'A' ? 'Drag to spin' : phase === 'B' ? 'Walk the archive' : 'Drag to orbit';
@@ -534,6 +544,125 @@ export default function EventsScene() {
             zIndex: 1,
           }}
         />
+      )}
+
+      {/* Events HUD Bar (Stage Indicator + Browse All 30 Events Button) */}
+      {!webglFailed && (
+        <div
+          style={{
+            position: 'fixed',
+            top: '90px',
+            left: '4vw',
+            right: '4vw',
+            zIndex: 10,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            pointerEvents: 'none',
+            gap: '0.75rem',
+            flexWrap: 'wrap',
+          }}
+        >
+          <span
+            style={{
+              pointerEvents: 'auto',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '11px',
+              letterSpacing: '0.16em',
+              color: 'var(--gold)',
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
+              borderRadius: '2px',
+              padding: '6px 12px',
+            }}
+          >
+            {stageLabel} · 30 EVENTS
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen((v) => !v)}
+            style={{
+              pointerEvents: 'auto',
+              fontFamily: 'var(--font-got)',
+              fontWeight: 700,
+              fontSize: '11px',
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
+              color: 'var(--text)',
+              background: drawerOpen ? 'var(--accent-strong)' : 'var(--surface)',
+              border: '1px solid var(--gold)',
+              borderRadius: '2px',
+              padding: '7px 14px',
+              cursor: 'pointer',
+            }}
+          >
+            {drawerOpen ? 'CLOSE DIRECTORY ×' : 'BROWSE ALL 30 EVENTS'}
+          </button>
+        </div>
+      )}
+
+      {/* Slide-down Events Directory Drawer */}
+      {drawerOpen && (
+        <div
+          style={{
+            position: 'fixed',
+            top: '138px',
+            left: '4vw',
+            right: '4vw',
+            bottom: '54px',
+            zIndex: 25,
+            background: 'var(--bg)',
+            border: '1px solid var(--gold)',
+            borderRadius: '2px',
+            padding: '1.5rem',
+            overflowY: 'auto',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.25rem' }}>
+            {['All', ...Array.from(new Set(EVENTS_DATA.map((e) => e.category)))].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCatFilter(cat)}
+                className={catFilter === cat ? 'btn-crimson' : 'btn-glass'}
+                style={{ padding: '0.4rem 0.85rem', fontSize: '11px' }}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid-3">
+            {EVENTS_DATA.map((ev, idx) => ({ ev, idx }))
+              .filter(({ ev }) => catFilter === 'All' || ev.category === catFilter)
+              .map(({ ev, idx }) => (
+                <button
+                  key={ev.title}
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setActiveIndex(idx);
+                  }}
+                  className="glass-card"
+                  style={{ textAlign: 'left', cursor: 'pointer', padding: '1rem', display: 'grid', gap: '0.45rem' }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span className="meta-label">{ev.category}</span>
+                    <span className="meta-label" style={{ color: 'var(--muted)' }}>
+                      {String(idx + 1).padStart(2, '0')} / 30
+                    </span>
+                  </div>
+                  <p style={{ fontFamily: 'var(--font-got)', fontSize: '1.05rem', color: 'var(--text)' }}>
+                    {ev.title}
+                  </p>
+                  <p style={{ fontFamily: 'var(--font-serif)', fontSize: '0.92rem', color: 'var(--muted)' }}>
+                    {ev.day} · {ev.time} · {ev.venue}
+                  </p>
+                </button>
+              ))}
+          </div>
+        </div>
       )}
 
       {/* Center Orbit Headline */}
