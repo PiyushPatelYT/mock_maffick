@@ -634,9 +634,9 @@ export default function EventsScene() {
               inset: 0,
               width: '100%',
               height: '100%',
-              objectFit: 'cover',
+              objectFit: 'contain',
               objectPosition: 'center',
-              opacity: 0.34,
+              opacity: 0.42,
               pointerEvents: 'none',
             }}
           />
@@ -915,7 +915,7 @@ export default function EventsScene() {
         }}
       >
         <img
-          src="/events/events-bg.jpg"
+          src="/events/directory-bg.jpg"
           alt=""
           aria-hidden="true"
           style={{
@@ -924,8 +924,8 @@ export default function EventsScene() {
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            objectPosition: 'center top',
-            opacity: 0.2,
+            objectPosition: 'center',
+            opacity: 0.28,
             pointerEvents: 'none',
             zIndex: 0,
           }}

@@ -373,7 +373,7 @@ body::after {
 .hero-year {
   font-family: var(--font-script);
   font-size: clamp(3.4rem, 8.5vw, 7.2rem);
-  color: var(--gold);
+  color: #F0C24B;
   transform: rotate(-4deg);
   display: inline-block;
 }

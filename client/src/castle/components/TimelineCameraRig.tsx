@@ -75,11 +75,11 @@ export default function TimelineCameraRig() {
 
     const boardCenter = new THREE.Vector3(
       boardWorldPos[0],
-      boardWorldPos[1] + 1.35,
+      boardWorldPos[1] + 1.35 * 5.0,
       boardWorldPos[2]
     );
     const frontCam = new THREE.Vector3(
-      boardCenter.x - 5,
+      boardCenter.x - 25,
       boardCenter.y,
       boardCenter.z
     );
@@ -142,7 +142,7 @@ export default function TimelineCameraRig() {
         return;
       }
       elapsedRef.current += dt;
-      if (elapsedRef.current >= 2.5) {
+      if (elapsedRef.current >= 6.0) {
         if (reducedMotion) {
           camera.position.copy(savedCamRef.current);
           controls.target.copy(savedTargetRef.current);

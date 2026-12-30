@@ -6,7 +6,8 @@ import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useAppStore } from "@/castle/store";
 import { TIMELINE_DAYS, TIMELINE_EVENTS, type TimelineEvent } from "@/data/timeline";
 
-const BOARD_XZ: [number, number] = [-12, 13];
+const BOARD_XZ: [number, number] = [-12, 16];
+const BOARD_SCALE = 5.0;
 const HILL_SCALE = new THREE.Vector3(131.333, 95.653, 131.333);
 const HILL_POSITION = new THREE.Vector3(-1.637, -89.253, 0.168);
 
@@ -433,7 +434,12 @@ export default function NoticeBoard() {
   };
 
   return (
-    <group position={boardWorldPos} rotation={[0, -Math.PI / 2, 0]} name="timeline-notice-board">
+    <group
+      position={boardWorldPos}
+      rotation={[0, -Math.PI / 2, 0]}
+      scale={BOARD_SCALE}
+      name="timeline-notice-board"
+    >
       {/* Dedicated warm local fill light */}
       <directionalLight position={[-3, 4, 4]} intensity={0.65} color="#fff1dc" />
 
