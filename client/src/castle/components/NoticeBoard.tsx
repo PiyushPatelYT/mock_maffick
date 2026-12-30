@@ -11,15 +11,32 @@ const BOARD_SCALE = 5.0;
 const HILL_SCALE = new THREE.Vector3(131.333, 95.653, 131.333);
 const HILL_POSITION = new THREE.Vector3(-1.637, -89.253, 0.168);
 
-const SLOT_TILTS = [-0.028, 0.022, -0.016, 0.026, -0.021, 0.017];
+// 2-column x 3-row layout on 2.70 x 1.68 parchment face
+const SLOT_TILTS = [-0.016, 0.014, -0.012, 0.016, -0.014, 0.012];
 const SLOT_POSITIONS: [number, number, number][] = [
-  [-0.76, 0.25, 0.045],
-  [0.0, 0.25, 0.048],
-  [0.76, 0.25, 0.045],
-  [-0.76, -0.34, 0.047],
-  [0.0, -0.34, 0.045],
-  [0.76, -0.34, 0.048],
+  [-0.665, 0.34, 0.045],
+  [0.665, 0.34, 0.048],
+  [-0.665, -0.115, 0.046],
+  [0.665, -0.115, 0.045],
+  [-0.665, -0.57, 0.048],
+  [0.665, -0.57, 0.046],
 ];
+
+const CARD_W_LOCAL = 1.26;
+const CARD_H_LOCAL = 0.41;
+
+function configureSharpTexture(
+  tex: THREE.CanvasTexture,
+  maxAnisotropy: number
+): THREE.CanvasTexture {
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = maxAnisotropy;
+  tex.needsUpdate = true;
+  return tex;
+}
 
 function createWoodTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
@@ -31,7 +48,8 @@ function createWoodTexture(): THREE.CanvasTexture {
 
   for (let i = 0; i < 48; i++) {
     const y = (i / 48) * 256;
-    ctx.fillStyle = i % 2 === 0 ? "rgba(56, 36, 25, 0.18)" : "rgba(154, 118, 92, 0.14)";
+    ctx.fillStyle =
+      i % 2 === 0 ? "rgba(56, 36, 25, 0.18)" : "rgba(154, 118, 92, 0.14)";
     ctx.fillRect(0, y, 256, 3 + (i % 4));
   }
   const tex = new THREE.CanvasTexture(canvas);
@@ -52,46 +70,43 @@ function createContactShadowTexture(): THREE.CanvasTexture {
   grad.addColorStop(1, "rgba(38, 25, 19, 0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);
-  const tex = new THREE.CanvasTexture(canvas);
-  return tex;
+  return new THREE.CanvasTexture(canvas);
 }
 
-function createDayHeaderTexture(day: number): THREE.CanvasTexture {
+function drawDayHeaderCanvas(canvas: HTMLCanvasElement, day: number) {
   const meta = TIMELINE_DAYS.find((d) => d.day === day) ?? TIMELINE_DAYS[0];
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 640;
   const ctx = canvas.getContext("2d")!;
+  const w = canvas.width; // 2048
+  const h = canvas.height; // 1365
 
-  // Cream parchment base
-  ctx.fillStyle = "#f4ead8";
-  ctx.fillRect(0, 0, 1024, 640);
+  // #F4EBD6 parchment face
+  ctx.fillStyle = "#F4EBD6";
+  ctx.fillRect(0, 0, w, h);
 
-  // Subtle parchment border
-  ctx.strokeStyle = "#d5c1a5";
+  // Outer 32px board padding frame accent
+  ctx.strokeStyle = "#CBB799";
   ctx.lineWidth = 6;
-  ctx.strokeRect(18, 18, 988, 604);
+  ctx.strokeRect(16, 16, w - 32, h - 32);
 
-  // Subtle rose-brown rule below header
-  ctx.fillStyle = "#8a6258";
-  ctx.fillRect(54, 124, 916, 3);
+  // Slightly darker parchment band for board heading
+  ctx.fillStyle = "#E5D5B5";
+  ctx.fillRect(32, 32, w - 64, 156);
 
-  // Header text: "DAY 01 · THE GATES OPEN"
-  ctx.fillStyle = "#6e4b43";
-  ctx.font = "700 24px Georgia, serif";
+  ctx.fillStyle = "#5A4638";
+  ctx.fillRect(32, 188, w - 64, 4);
+
+  // Board heading in dark brown #2B1A10
+  ctx.fillStyle = "#2B1A10";
+  ctx.font = '700 62px "Cinzel", Georgia, serif';
+  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillText(`${meta.label}  ·  ${meta.name.toUpperCase()}`, 56, 68);
+  ctx.fillText(`${meta.label}  ·  ${meta.name.toUpperCase()}`, 68, 110);
 
-  // Small touch of castle-flag red dot
-  ctx.fillStyle = "#a83834";
+  // Small touch of castle-flag red
+  ctx.fillStyle = "#7A1F1A";
   ctx.beginPath();
-  ctx.arc(954, 68, 8, 0, Math.PI * 2);
+  ctx.arc(w - 84, 110, 14, 0, Math.PI * 2);
   ctx.fill();
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
 }
 
 function categoryGlyph(category: string): string {
@@ -102,81 +117,109 @@ function categoryGlyph(category: string): string {
   return "◈";
 }
 
-function wrapText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  maxWidth: number,
-  lineHeight: number,
-  maxLines: number
-) {
-  const words = text.split(" ");
-  let line = "";
-  let lineIndex = 0;
-
-  for (let i = 0; i < words.length; i++) {
-    const testLine = line ? `${line} ${words[i]}` : words[i];
-    if (ctx.measureText(testLine).width > maxWidth && line) {
-      ctx.fillText(line, x, y + lineIndex * lineHeight);
-      line = words[i];
-      lineIndex++;
-      if (lineIndex >= maxLines - 1) break;
-    } else {
-      line = testLine;
-    }
-  }
-  if (lineIndex < maxLines && line) {
-    ctx.fillText(line, x, y + lineIndex * lineHeight);
-  }
-}
-
-function drawSlotTexture(canvas: HTMLCanvasElement, ev: TimelineEvent) {
+function drawSlotCanvas(canvas: HTMLCanvasElement, ev: TimelineEvent) {
   const ctx = canvas.getContext("2d")!;
-  const w = canvas.width;
-  const h = canvas.height;
-  const isTba = ev.title.toLowerCase().includes("announced");
+  const w = canvas.width; // 1024
+  const h = canvas.height; // 360
+  const isUnconfirmed =
+    ev.title.toLowerCase().includes("announced") ||
+    ev.time.toUpperCase() === "TBA";
 
-  // Card parchment background
-  ctx.fillStyle = isTba ? "#efe3cf" : "#fbf4e8";
+  // Solid cream parchment card #F4EBD6
+  ctx.fillStyle = "#F4EBD6";
   ctx.fillRect(0, 0, w, h);
 
-  // Thin warm wood border
-  ctx.strokeStyle = isTba ? "#cbb69a" : "#b89b7e";
+  // Border (dashed for unconfirmed, solid for confirmed)
+  ctx.save();
+  ctx.strokeStyle = isUnconfirmed ? "#5A4638" : "#8A6B56";
   ctx.lineWidth = 6;
-  ctx.strokeRect(6, 6, w - 12, h - 12);
+  if (isUnconfirmed) {
+    ctx.setLineDash([22, 14]);
+  }
+  ctx.strokeRect(8, 8, w - 16, h - 16);
+  ctx.restore();
+
+  if (isUnconfirmed) {
+    // Unconfirmed: category + single italic "Details soon"
+    const catSize = Math.round(h * 0.1); // ~36px
+    ctx.fillStyle = "#5A4638";
+    ctx.font = `700 ${catSize}px "Cinzel", Georgia, serif`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(ev.category.toUpperCase(), 44, 66);
+
+    ctx.fillStyle = "#5A4638";
+    ctx.font = `italic 600 ${Math.round(h * 0.16)}px Georgia, serif`;
+    ctx.fillText("Details soon", 44, h * 0.54);
+    return;
+  }
+
+  // Confirmed card: icon, time (20% of card height), title (16% -> auto-shrink to 12%, max 2 lines), category (9-10% uppercase)
+  const timeSize = Math.round(h * 0.2); // 72px (20%)
+  const catSize = Math.round(h * 0.1); // 36px (~9-10%)
 
   // Small icon badge
-  ctx.fillStyle = isTba ? "#9b8175" : "#a83834";
+  ctx.fillStyle = "#7A1F1A";
   ctx.beginPath();
-  ctx.arc(46, 50, 18, 0, Math.PI * 2);
+  ctx.arc(64, 72, 28, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = "#fbf4e8";
-  ctx.font = "700 20px Georgia, serif";
+  ctx.fillStyle = "#F4EBD6";
+  ctx.font = "700 30px Georgia, serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(categoryGlyph(ev.category), 46, 51);
+  ctx.fillText(categoryGlyph(ev.category), 64, 74);
 
-  // Time pill text
+  // Time: bold #7A1F1A
   ctx.textAlign = "left";
-  ctx.fillStyle = "#7d5852";
-  ctx.font = "700 20px Georgia, serif";
-  ctx.fillText(ev.time.toUpperCase(), 78, 51);
+  ctx.fillStyle = "#7A1F1A";
+  ctx.font = `700 ${timeSize}px "Cinzel", Georgia, serif`;
+  ctx.fillText(ev.time.toUpperCase(), 110, 74);
 
-  // Event title
-  ctx.fillStyle = isTba ? "#7e6b5e" : "#442c24";
-  ctx.font = isTba ? "italic 24px Georgia, serif" : "700 26px Georgia, serif";
-  wrapText(ctx, ev.title, 28, 110, w - 56, 32, 3);
+  // Category tag on top-right: 9-10% uppercase with letter-spacing
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#5A4638";
+  ctx.font = `700 ${catSize}px "Cinzel", Georgia, serif`;
+  const catText = ev.category.toUpperCase().split("").join(" ");
+  ctx.fillText(catText, w - 40, 72);
 
-  // Venue footer
-  ctx.fillStyle = "#8a6d5d";
-  ctx.font = "500 18px Georgia, serif";
-  ctx.fillText(ev.venue, 28, h - 34);
+  // Event title: semi-bold 16% (58px), auto-shrink down to 12% (43px) to fit max 2 lines
+  const maxWidth = w - 88;
+  let titleSize = Math.round(h * 0.16); // 58px
+  const minTitleSize = Math.round(h * 0.12); // 43px
+  let lines: string[] = [];
+
+  while (titleSize >= minTitleSize) {
+    ctx.font = `600 ${titleSize}px Georgia, serif`;
+    const words = ev.title.split(" ");
+    lines = [];
+    let current = "";
+    for (const word of words) {
+      const test = current ? `${current} ${word}` : word;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    if (lines.length <= 2) break;
+    titleSize -= 3;
+  }
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = "#2B1A10";
+  ctx.font = `600 ${titleSize}px Georgia, serif`;
+  const lineHeight = Math.round(titleSize * 1.18);
+  lines.slice(0, 2).forEach((ln, i) => {
+    ctx.fillText(ln, 44, 152 + i * lineHeight);
+  });
 }
 
 export default function NoticeBoard() {
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
   const hillMesh = useAppStore((state) => state.hillMesh);
   const mode = useAppStore((state) => state.mode);
   const activeDay = useAppStore((state) => state.activeDay);
@@ -189,15 +232,15 @@ export default function NoticeBoard() {
 
   const [displayedDay, setDisplayedDay] = useState(activeDay);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [fontsReady, setFontsReady] = useState(false);
 
   const slotGroupRefs = useRef<(THREE.Group | null)[]>([]);
-  const slotMatRefs = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
+  const slotMatRefs = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const shadowMatRefs = useRef<(THREE.MeshBasicMaterial | null)[]>([]);
   const lanternLightRef = useRef<THREE.PointLight>(null!);
   const lanternGlassMatRef = useRef<THREE.MeshStandardMaterial>(null!);
-  const boardFaceMatRef = useRef<THREE.MeshStandardMaterial>(null!);
+  const boardFaceMatRef = useRef<THREE.MeshBasicMaterial>(null!);
 
-  // Flip/slide animation refs
   const animPhaseRef = useRef<"idle" | "out" | "in">("idle");
   const animProgressRef = useRef(1);
   const pendingDayRef = useRef(activeDay);
@@ -207,6 +250,21 @@ export default function NoticeBoard() {
   const reducedMotion =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const maxAnisotropy = useMemo(
+    () => Math.min(16, gl.capabilities.getMaxAnisotropy()),
+    [gl]
+  );
+
+  useEffect(() => {
+    let alive = true;
+    document.fonts.ready.then(() => {
+      if (alive) setFontsReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Compute exact hill surface Y via raycast when hillMesh loads
   useEffect(() => {
@@ -226,36 +284,52 @@ export default function NoticeBoard() {
     }
   }, [hillMesh, setBoardWorldPos]);
 
-  // Procedural wood + contact shadow + 4 day header textures (created once, disposed on unmount)
   const woodTexture = useMemo(() => createWoodTexture(), []);
   const shadowTexture = useMemo(() => createContactShadowTexture(), []);
+
+  // 2048x1365 high-res day header textures
   const dayHeaderTextures = useMemo(() => {
-    const map: Record<number, THREE.CanvasTexture> = {};
+    const map: Record<number, { canvas: HTMLCanvasElement; tex: THREE.CanvasTexture }> = {};
     for (const d of TIMELINE_DAYS) {
-      map[d.day] = createDayHeaderTexture(d.day);
+      const canvas = document.createElement("canvas");
+      canvas.width = 2048;
+      canvas.height = 1365;
+      drawDayHeaderCanvas(canvas, d.day);
+      const tex = configureSharpTexture(new THREE.CanvasTexture(canvas), maxAnisotropy);
+      map[d.day] = { canvas, tex };
     }
     return map;
-  }, []);
+  }, [maxAnisotropy]);
 
-  // 6 reusable slot canvas textures (redrawn only when displayedDay changes)
+  // 6 high-res 1024x360 slot textures
   const slotTextures = useMemo(() => {
     return Array.from({ length: 6 }, () => {
       const canvas = document.createElement("canvas");
-      canvas.width = 360;
-      canvas.height = 220;
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 4;
+      canvas.width = 1024;
+      canvas.height = 360;
+      const tex = configureSharpTexture(new THREE.CanvasTexture(canvas), maxAnisotropy);
       return { canvas, tex };
     });
-  }, []);
+  }, [maxAnisotropy]);
+
+  // Redraw headers once fonts are ready
+  useEffect(() => {
+    if (!fontsReady) return;
+    for (const d of TIMELINE_DAYS) {
+      const entry = dayHeaderTextures[d.day];
+      if (entry) {
+        drawDayHeaderCanvas(entry.canvas, d.day);
+        entry.tex.needsUpdate = true;
+      }
+    }
+  }, [fontsReady, dayHeaderTextures]);
 
   // Dispose textures on unmount
   useEffect(() => {
     return () => {
       woodTexture.dispose();
       shadowTexture.dispose();
-      Object.values(dayHeaderTextures).forEach((t) => t.dispose());
+      Object.values(dayHeaderTextures).forEach(({ tex }) => tex.dispose());
       slotTextures.forEach(({ tex }) => tex.dispose());
       document.body.style.cursor = "auto";
     };
@@ -280,15 +354,15 @@ export default function NoticeBoard() {
     [displayedDay]
   );
 
-  // Redraw slot textures when displayedDay changes
+  // Redraw slot textures when displayedDay or fontsReady changes
   useEffect(() => {
     dayEvents.forEach((ev, idx) => {
       if (slotTextures[idx]) {
-        drawSlotTexture(slotTextures[idx].canvas, ev);
+        drawSlotCanvas(slotTextures[idx].canvas, ev);
         slotTextures[idx].tex.needsUpdate = true;
       }
     });
-  }, [dayEvents, slotTextures]);
+  }, [dayEvents, slotTextures, fontsReady]);
 
   const projectSlotToScreen = (idx: number): { screenX: number; screenY: number } => {
     const grp = slotGroupRefs.current[idx];
@@ -304,30 +378,28 @@ export default function NoticeBoard() {
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
 
-    // 1. Lantern & warm night parchment transition
+    // 1. Lantern glow in night mode; parchment stays readable via MeshBasicMaterial
     const isNight = mode === "night";
     if (lanternLightRef.current) {
-      const targetIntensity = isNight ? 4.2 : 0;
       lanternLightRef.current.intensity = THREE.MathUtils.lerp(
         lanternLightRef.current.intensity,
-        targetIntensity,
+        isNight ? 4.2 : 0,
         dt * 3
       );
     }
     if (lanternGlassMatRef.current) {
-      const targetEmissive = isNight ? 2.2 : 0.05;
       lanternGlassMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
         lanternGlassMatRef.current.emissiveIntensity,
-        targetEmissive,
+        isNight ? 2.2 : 0.05,
         dt * 3
       );
     }
     if (boardFaceMatRef.current) {
-      const targetColor = isNight ? new THREE.Color("#ecd6b3") : new THREE.Color("#ffffff");
+      const targetColor = isNight ? new THREE.Color("#f5e8cf") : new THREE.Color("#ffffff");
       boardFaceMatRef.current.color.lerp(targetColor, dt * 3);
     }
 
-    // 2. Day swap slide/flip animation (~0.6s total)
+    // 2. Day swap slide/flip animation (~0.6s)
     let flipScaleX = 1;
     let slideOffsetY = 0;
     if (animPhaseRef.current === "out") {
@@ -354,7 +426,7 @@ export default function NoticeBoard() {
       }
     }
 
-    // 3. Per-slot hover pop (+0.35 z, scale 1.12, soft shadow & brightening)
+    // 3. Per-slot hover pop (+0.35 z, scale 1.12, soft shadow & slight brightening)
     const activePinnedIdx =
       pinnedSlot && pinnedSlot.day === displayedDay ? pinnedSlot.index : null;
     const activeTargetIdx = hoveredIdx ?? activePinnedIdx;
@@ -379,8 +451,9 @@ export default function NoticeBoard() {
 
       const mat = slotMatRefs.current[i];
       if (mat) {
-        const tint = isNight ? 0.94 + p * 0.14 : 0.96 + p * 0.12;
-        mat.color.setRGB(tint, tint * (isNight ? 0.94 : 0.99), tint * (isNight ? 0.86 : 0.98));
+        const base = isNight ? 0.96 : 0.98;
+        const boost = base + p * 0.06;
+        mat.color.setRGB(boost, boost, boost);
       }
       const shMat = shadowMatRefs.current[i];
       if (shMat) {
@@ -388,7 +461,6 @@ export default function NoticeBoard() {
       }
     }
 
-    // Keep anchored popover screen coordinates updated smoothly during orbit/zoom
     if (hoveredIdx !== null && hoveredSlot && hoveredSlot.day === displayedDay) {
       const coords = projectSlotToScreen(hoveredIdx);
       if (
@@ -440,7 +512,6 @@ export default function NoticeBoard() {
       scale={BOARD_SCALE}
       name="timeline-notice-board"
     >
-      {/* Dedicated warm local fill light */}
       <directionalLight position={[-3, 4, 4]} intensity={0.65} color="#fff1dc" />
 
       {/* Soft contact shadow on hill */}
@@ -478,15 +549,14 @@ export default function NoticeBoard() {
         </group>
       ))}
 
-      {/* Board assembly centered at local y = 1.35 */}
+      {/* Board assembly */}
       <group position={[0, 1.35, 0]}>
-        {/* Outer beveled wooden backing & frame */}
         <mesh position={[0, 0, -0.04]} castShadow receiveShadow>
           <boxGeometry args={[2.92, 1.88, 0.1]} />
           <meshStandardMaterial map={woodTexture} roughness={0.86} color="#6f503d" />
         </mesh>
 
-        {/* Top, bottom, left, right beveled frame rails */}
+        {/* Beveled wooden frame rails */}
         <mesh position={[0, 0.91, 0.02]}>
           <boxGeometry args={[2.96, 0.1, 0.09]} />
           <meshStandardMaterial map={woodTexture} roughness={0.84} color="#84604a" />
@@ -554,17 +624,17 @@ export default function NoticeBoard() {
           />
         </group>
 
-        {/* Cream parchment backing with Day Heading */}
+        {/* Cream parchment backing (toneMapped={false} MeshBasicMaterial for crisp text) */}
         <mesh position={[0, 0, 0.018]}>
           <planeGeometry args={[2.7, 1.68]} />
-          <meshStandardMaterial
+          <meshBasicMaterial
             ref={boardFaceMatRef}
-            map={dayHeaderTextures[displayedDay] ?? dayHeaderTextures[1]}
-            roughness={0.92}
+            map={dayHeaderTextures[displayedDay]?.tex ?? dayHeaderTextures[1].tex}
+            toneMapped={false}
           />
         </mesh>
 
-        {/* 6 Separate Event Slot Meshes */}
+        {/* 6 Separate Event Slot Meshes (2 columns x 3 rows) */}
         {dayEvents.map((ev, idx) => (
           <group
             key={`slot-${idx}`}
@@ -576,7 +646,7 @@ export default function NoticeBoard() {
           >
             {/* Soft drop shadow behind slot */}
             <mesh position={[0.015, -0.018, -0.008]}>
-              <planeGeometry args={[0.7, 0.44]} />
+              <planeGeometry args={[CARD_W_LOCAL + 0.02, CARD_H_LOCAL + 0.02]} />
               <meshBasicMaterial
                 ref={(el) => {
                   shadowMatRefs.current[idx] = el;
@@ -588,31 +658,31 @@ export default function NoticeBoard() {
               />
             </mesh>
 
-            {/* Pinned Parchment Card */}
+            {/* Pinned Parchment Card (MeshBasicMaterial toneMapped={false} for crisp contrast) */}
             <mesh
               onPointerOver={(e) => handlePointerOver(e, idx, ev)}
               onPointerOut={(e) => handlePointerOut(e, idx)}
               onClick={(e) => handleClick(e, idx, ev)}
             >
-              <planeGeometry args={[0.68, 0.42]} />
-              <meshStandardMaterial
+              <planeGeometry args={[CARD_W_LOCAL, CARD_H_LOCAL]} />
+              <meshBasicMaterial
                 ref={(el) => {
                   slotMatRefs.current[idx] = el;
                 }}
                 map={slotTextures[idx]?.tex}
-                roughness={0.9}
+                toneMapped={false}
               />
             </mesh>
 
             {/* Four corner nails */}
             {[
-              [-0.31, 0.18],
-              [0.31, 0.18],
-              [-0.31, -0.18],
-              [0.31, -0.18],
+              [-CARD_W_LOCAL / 2 + 0.035, CARD_H_LOCAL / 2 - 0.03],
+              [CARD_W_LOCAL / 2 - 0.035, CARD_H_LOCAL / 2 - 0.03],
+              [-CARD_W_LOCAL / 2 + 0.035, -CARD_H_LOCAL / 2 + 0.03],
+              [CARD_W_LOCAL / 2 - 0.035, -CARD_H_LOCAL / 2 + 0.03],
             ].map(([nx, ny], nIdx) => (
               <mesh key={`nail-${nIdx}`} position={[nx, ny, 0.008]}>
-                <sphereGeometry args={[0.012, 6, 6]} />
+                <sphereGeometry args={[0.011, 6, 6]} />
                 <meshStandardMaterial color="#5c473f" metalness={0.5} roughness={0.5} />
               </mesh>
             ))}

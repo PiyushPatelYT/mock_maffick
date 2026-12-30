@@ -79,7 +79,7 @@ export default function TimelineCameraRig() {
       boardWorldPos[2]
     );
     const frontCam = new THREE.Vector3(
-      boardCenter.x - 25,
+      boardCenter.x - 15.5,
       boardCenter.y,
       boardCenter.z
     );

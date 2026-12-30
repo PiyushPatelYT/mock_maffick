@@ -11,18 +11,12 @@ import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
 gsap.registerPlugin(MorphSVGPlugin);
 
 export default function ControlPanel() {
-  const started = useAppStore((state) => state.started);
-
-  if (started) {
-    return (
-      <>
-        <ModeToggle />
-        <AudioToggle />
-      </>
-    );
-  }
-
-  return <StartButton />;
+  return (
+    <>
+      <ModeToggle />
+      <AudioToggle />
+    </>
+  );
 }
 
 function AudioToggle() {

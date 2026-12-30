@@ -9,10 +9,19 @@ import Castle from './castle';
 import ControlPanel from './control-panel';
 import LoadingOverlay from './loading-overlay';
 import TimelineOverlay from './TimelineOverlay';
+import { useAppStore } from '../store';
 
 export default function CastleExperience() {
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [days, setDays] = useState(FALLBACK_DAYS);
+
+  useEffect(() => {
+    const { startBackgroundAudio, stopBackgroundAudio } = useAppStore.getState();
+    startBackgroundAudio();
+    return () => {
+      stopBackgroundAudio();
+    };
+  }, []);
 
   useEffect(() => {
     publicApi

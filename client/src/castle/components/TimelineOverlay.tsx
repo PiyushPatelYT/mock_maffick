@@ -98,14 +98,14 @@ export default function TimelineOverlay() {
             position: "fixed",
             left: `${popLeft}px`,
             top: `${popTop}px`,
-            width: "290px",
+            width: "320px",
             zIndex: 42,
-            background: "#f7efe2",
-            border: "1px solid rgba(125, 88, 82, 0.28)",
+            background: "#F4EBD6",
+            border: "1px solid #CBB799",
             borderRadius: "12px",
-            boxShadow: "0 14px 36px rgba(62, 41, 33, 0.24)",
+            boxShadow: "0 14px 36px rgba(43, 26, 16, 0.28)",
             overflow: "hidden",
-            color: "#4a322a",
+            color: "#2B1A10",
             pointerEvents: pinnedSlot ? "auto" : "none",
           }}
         >
@@ -129,40 +129,40 @@ export default function TimelineOverlay() {
                   position: "absolute",
                   top: "8px",
                   right: "8px",
-                  width: "26px",
-                  height: "26px",
+                  width: "28px",
+                  height: "28px",
                   borderRadius: "50%",
-                  border: "1px solid rgba(255, 250, 240, 0.7)",
-                  background: "rgba(125, 88, 82, 0.85)",
-                  color: "#faf2e4",
+                  border: "1px solid #F4EBD6",
+                  background: "#2B1A10",
+                  color: "#F4EBD6",
                   display: "grid",
                   placeItems: "center",
                   cursor: "pointer",
                 }}
               >
-                <X size={13} />
+                <X size={14} />
               </button>
             )}
           </div>
 
-          <div style={{ padding: "0.9rem 1rem 1rem" }}>
+          <div style={{ padding: "1rem 1.1rem 1.1rem" }}>
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
                 gap: "0.5rem",
-                marginBottom: "0.35rem",
+                marginBottom: "0.4rem",
               }}
             >
               <span
                 style={{
                   fontFamily: "var(--font-got)",
-                  fontSize: "10px",
+                  fontSize: "16px",
                   fontWeight: 700,
-                  letterSpacing: "0.14em",
+                  letterSpacing: "0.08em",
                   textTransform: "uppercase",
-                  color: "#a83834",
+                  color: "#5A4638",
                 }}
               >
                 {activePopover.event.category}
@@ -170,8 +170,9 @@ export default function TimelineOverlay() {
               <span
                 style={{
                   fontFamily: "var(--font-mono)",
-                  fontSize: "11px",
-                  color: "#7d5852",
+                  fontSize: "16px",
+                  fontWeight: 700,
+                  color: "#7A1F1A",
                 }}
               >
                 {activePopover.event.time}
@@ -181,11 +182,11 @@ export default function TimelineOverlay() {
             <h3
               style={{
                 fontFamily: "var(--font-serif)",
-                fontSize: "1.12rem",
+                fontSize: "1.25rem",
                 fontWeight: 700,
                 lineHeight: 1.25,
-                color: "#3f2922",
-                marginBottom: "0.35rem",
+                color: "#2B1A10",
+                marginBottom: "0.4rem",
               }}
             >
               {activePopover.event.title}
@@ -194,10 +195,10 @@ export default function TimelineOverlay() {
             <p
               style={{
                 fontFamily: "var(--font-ui)",
-                fontSize: "0.82rem",
-                lineHeight: 1.48,
-                color: "#6b5046",
-                marginBottom: "0.55rem",
+                fontSize: "16px",
+                lineHeight: 1.5,
+                color: "#2B1A10",
+                marginBottom: "0.6rem",
               }}
             >
               {activePopover.event.description}
@@ -206,10 +207,11 @@ export default function TimelineOverlay() {
             <div
               style={{
                 fontFamily: "var(--font-mono)",
-                fontSize: "11px",
-                color: "#7d5852",
-                paddingTop: "0.45rem",
-                borderTop: "1px solid rgba(125, 88, 82, 0.18)",
+                fontSize: "16px",
+                fontWeight: 600,
+                color: "#5A4638",
+                paddingTop: "0.5rem",
+                borderTop: "1px solid #CBB799",
               }}
             >
               {activePopover.event.venue}

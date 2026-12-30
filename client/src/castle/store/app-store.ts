@@ -132,7 +132,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   // Loading
   loadingState: "idle",
   isLoading: false,
-  started: false,
+  started: true,
 
   // Audio
   audioEnabled: true,
@@ -231,7 +231,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       await get().loadDaytimeAudio();
 
       console.log("Daytime audio loaded");
-      set({ loadingState: "daytime-audio-loaded" });
+      set({ loadingState: "daytime-audio-loaded", started: true });
+      get().startBackgroundAudio();
 
       // Step 3: Load night textures and night audio
       await Promise.all([get().loadNightTextures(), get().loadNightAudio()]);
@@ -678,16 +679,39 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (audioEnabled && started && currentBackgroundAudio) {
       currentBackgroundAudio.loop = true;
       currentBackgroundAudio.volume = AUDIO_VOLUMES.BACKGROUND;
-      currentBackgroundAudio.play().catch(console.error);
+      currentBackgroundAudio.play().catch(() => {
+        const unlock = () => {
+          const s = get();
+          if (s.audioEnabled && s.currentBackgroundAudio) {
+            s.currentBackgroundAudio.play().catch(() => {});
+          }
+          window.removeEventListener("pointerdown", unlock);
+        };
+        window.addEventListener("pointerdown", unlock, { once: true });
+      });
     }
   },
 
   stopBackgroundAudio: () => {
-    const { currentBackgroundAudio } = get();
+    const {
+      currentBackgroundAudio,
+      backgroundDayAudio,
+      backgroundNightAudio,
+      rustleAudio,
+      fireCracklingAudio,
+    } = get();
 
-    if (currentBackgroundAudio) {
-      currentBackgroundAudio.pause();
-    }
+    [
+      currentBackgroundAudio,
+      backgroundDayAudio,
+      backgroundNightAudio,
+      rustleAudio,
+      fireCracklingAudio,
+    ].forEach((audio) => {
+      if (audio && !audio.paused) {
+        audio.pause();
+      }
+    });
   },
 
   transitionToDayAudio: () => {
