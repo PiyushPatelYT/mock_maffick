@@ -11,6 +11,15 @@ import { TextureLoader } from "three";
 import { TEXTURES } from "@/castle/constants/assets";
 import { AUDIO_VOLUMES, FIRE_AUDIO_DISTANCES } from "@/castle/constants/audio";
 import { NIGHT_TIME_TRANSITION_DURATION } from "@/castle/lib/animation";
+import type { TimelineEvent } from "@/data/timeline";
+
+export interface ActiveSlotInfo {
+  day: number;
+  index: number;
+  event: TimelineEvent;
+  screenX: number;
+  screenY: number;
+}
 
 const isMobile = typeof window !== "undefined" ? window.innerWidth < 750 : false;
 const CAMERA_INIT_X = isMobile ? -180 : -140;
@@ -106,6 +115,17 @@ interface AppState {
 
   // Set complete
   setComplete: () => void;
+
+  // Timeline 3D Board state
+  activeDay: number;
+  focusSequenceId: number;
+  hoveredSlot: ActiveSlotInfo | null;
+  pinnedSlot: ActiveSlotInfo | null;
+  boardWorldPos: [number, number, number];
+  selectTimelineDay: (day: number) => void;
+  setHoveredSlot: (slot: ActiveSlotInfo | null) => void;
+  setPinnedSlot: (slot: ActiveSlotInfo | null) => void;
+  setBoardWorldPos: (pos: [number, number, number]) => void;
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -833,4 +853,21 @@ export const useAppStore = create<AppState>((set, get) => ({
   setComplete: () => {
     set({ loadingState: "complete", isLoading: false });
   },
+
+  // Timeline 3D Board state
+  activeDay: 1,
+  focusSequenceId: 0,
+  hoveredSlot: null,
+  pinnedSlot: null,
+  boardWorldPos: [-12, 1.5, 13],
+  selectTimelineDay: (day: number) =>
+    set((state) => ({
+      activeDay: day,
+      focusSequenceId: state.focusSequenceId + 1,
+      hoveredSlot: null,
+      pinnedSlot: null,
+    })),
+  setHoveredSlot: (hoveredSlot) => set({ hoveredSlot }),
+  setPinnedSlot: (pinnedSlot) => set({ pinnedSlot }),
+  setBoardWorldPos: (boardWorldPos) => set({ boardWorldPos }),
 }));

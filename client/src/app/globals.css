@@ -823,3 +823,54 @@ main.section-pad {
     grid-template-columns: 1fr;
   }
 }
+
+/* Timeline Day Blocks Overlay */
+.timeline-day-blocks {
+  position: fixed;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 36;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timeline-day-block {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 250, 240, 0.72);
+  background: rgba(247, 239, 226, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(74, 49, 40, 0.16);
+  color: #5d3f38;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.25s ease, color 0.25s ease, box-shadow 0.2s ease;
+}
+
+.timeline-day-block:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 22px rgba(74, 49, 40, 0.22);
+}
+
+.timeline-day-block.is-active {
+  background: #7d5852;
+  color: #faf2e4;
+  border-color: rgba(250, 242, 228, 0.6);
+}
+
+@media (max-width: 720px) {
+  .timeline-day-blocks {
+    left: 50%;
+    top: auto;
+    bottom: 72px;
+    transform: translateX(-50%);
+    flex-direction: row;
+  }
+}

@@ -8,6 +8,7 @@ import { FALLBACK_DAYS } from '../../data/fallbackData';
 import Castle from './castle';
 import ControlPanel from './control-panel';
 import LoadingOverlay from './loading-overlay';
+import TimelineOverlay from './TimelineOverlay';
 
 export default function CastleExperience() {
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -37,6 +38,7 @@ export default function CastleExperience() {
       <Castle />
       <ControlPanel />
       <LoadingOverlay />
+      <TimelineOverlay />
 
       {/* Campaign Schedule Drawer Trigger */}
       <button

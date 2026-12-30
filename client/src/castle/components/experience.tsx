@@ -5,8 +5,8 @@ import {
   AdaptiveDpr,
   AdaptiveEvents,
   Bvh,
-  OrbitControls,
 } from "@react-three/drei";
+import TimelineCameraRig from "./TimelineCameraRig";
 import "./grass-material";
 import "./flag-material";
 import "./smoke-material";
@@ -34,32 +34,11 @@ export default function Experience() {
       <CloudSettings />
 
       <Scene />
-      <Controls />
+      <TimelineCameraRig />
 
       <Bvh firstHitOnly={true} />
       <AdaptiveDpr pixelated={true} />
       <AdaptiveEvents />
     </>
-  );
-}
-
-function Controls() {
-  const started = useAppStore((state) => state.started);
-
-  return (
-    <OrbitControls
-      minPolarAngle={Math.PI * 0.4}
-      maxPolarAngle={Math.PI * 0.52}
-      enableZoom={true}
-      minDistance={110}
-      maxDistance={180}
-      makeDefault={true}
-      enablePan={false}
-      enableDamping={true}
-      dampingFactor={0.02}
-      enabled={started}
-      panSpeed={0.05}
-      zoomSpeed={0.06}
-    />
   );
 }
