@@ -66,6 +66,7 @@ export default function EventsScene() {
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mob ? 1.5 : 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x000000, 0);
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.Fog(colLight.getHex(), 28, 125);
@@ -629,22 +630,24 @@ export default function EventsScene() {
           <img
             src="/events/events-bg.jpg"
             alt=""
+            draggable={false}
             style={{
               position: 'absolute',
               inset: 0,
               width: '100%',
               height: '100%',
-              objectFit: 'contain',
-              objectPosition: 'center',
-              opacity: 0.42,
+              objectFit: 'cover',
+              objectPosition: 'center center',
               pointerEvents: 'none',
             }}
           />
           <div
+            aria-hidden="true"
             style={{
               position: 'absolute',
               inset: 0,
-              background: 'rgba(20, 17, 15, 0.45)',
+              background:
+                'radial-gradient(ellipse 80% 70% at 50% 46%, rgba(8, 6, 5, 0.12) 0%, rgba(8, 6, 5, 0.28) 100%)',
               pointerEvents: 'none',
             }}
           />
