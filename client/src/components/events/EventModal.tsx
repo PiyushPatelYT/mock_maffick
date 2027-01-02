@@ -151,9 +151,9 @@ export default function EventModal({
         {/* Left Image Pane */}
         <div
           style={{
-            display: 'grid',
-            placeItems: 'center',
-            padding: '24px',
+            position: 'relative',
+            height: '100%',
+            overflow: 'hidden',
             background: 'var(--bg)',
             borderRight: '1px solid var(--border)',
           }}
@@ -162,9 +162,11 @@ export default function EventModal({
             src={event.image}
             alt={event.title}
             style={{
+              position: 'absolute',
+              inset: 0,
               width: '100%',
-              maxHeight: '76vh',
-              objectFit: 'contain',
+              height: '100%',
+              objectFit: 'cover',
               borderRadius: '2px',
             }}
           />

@@ -124,94 +124,106 @@ export default function SwordNavbar() {
 
         {/* Center Stationary Sword + Animated Scabbard Stage */}
         <nav aria-label="Primary navigation" className="sword-stage">
-          {/* LAYER 1: Stationary Sword (NEVER moves, translateX(0) always, natural aspect ratio) */}
-          <img
-            src="/sword/sword.png"
-            alt="Ornate medieval sword"
-            className="sword-stationary-img"
-          />
+          <div className="sword-art">
+            {/* LAYER 1: Stationary Sword (never moves; contained and centered) */}
+            <img
+              src="/sword/sword.png"
+              alt="Ornate medieval sword"
+              className="sword-stationary-img"
+            />
 
-          {/* Interactive Handle Button over the left handle portion (0%..30%) */}
-          <button
-            type="button"
-            onClick={handleSwordHandleClick}
-            disabled={isAnimating}
-            aria-expanded={isRevealed}
-            aria-busy={isAnimating}
-            aria-label={
-              isRevealed
-                ? 'Sheathe sword and hide navigation'
-                : 'Unsheathe sword and reveal navigation'
-            }
-            title={isRevealed ? 'Click handle to cover sword' : 'Click handle to reveal navigation'}
-            className="sword-handle-hitbox"
-          />
+            {/* Interactive Handle Button over the grip */}
+            <button
+              type="button"
+              onClick={handleSwordHandleClick}
+              disabled={isAnimating}
+              aria-expanded={isRevealed}
+              aria-busy={isAnimating}
+              aria-label={
+                isRevealed
+                  ? 'Sheathe sword and hide navigation'
+                  : 'Unsheathe sword and reveal navigation'
+              }
+              title={isRevealed ? 'Click handle to cover sword' : 'Click handle to reveal navigation'}
+              className="sword-handle-hitbox"
+            />
 
-          {/* LAYER 2: Navigation Labels positioned strictly over the sword blade */}
-          <AnimatePresence>
-            {isRevealed && (
-              <motion.ul
-                className="sword-blade-links"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: prefersReduced ? 0.1 : 0.25 }}
-              >
-                {NAV_ITEMS.map((item, idx) => {
-                  const active = pathname === item.href;
-                  return (
-                    <motion.li
-                      key={item.href}
-                      style={{ position: 'relative' }}
-                      initial={{ opacity: 0, y: 3 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ delay: prefersReduced ? 0 : idx * 0.06, duration: 0.28 }}
-                    >
-                      <TransitionLink
-                        href={item.href}
-                        className={`sword-link ${active ? 'is-active' : ''}`}
-                        style={{ position: 'relative', zIndex: 1, display: 'inline-block' }}
-                        aria-current={active ? 'page' : undefined}
-                      >
-                        {active && (
-                          <motion.span
-                            layoutId="nav-active-blob"
-                            className="sword-link-blob"
-                            transition={
-                              prefersReduced
-                                ? { duration: 0 }
-                                : { type: 'spring', stiffness: 340, damping: 20, mass: 0.85 }
-                            }
-                          />
-                        )}
-                        {item.label}
-                      </TransitionLink>
-                    </motion.li>
-                  );
-                })}
-              </motion.ul>
-            )}
-          </AnimatePresence>
+            {/* LAYER 2: Real navigation links over the blade */}
+            <AnimatePresence>
+              {isRevealed && (
+                <>
+                  <motion.div
+                    className="sword-blade-mask"
+                    aria-hidden="true"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: prefersReduced ? 0.1 : 0.25 }}
+                  />
+                  <motion.ul
+                    className="sword-blade-links"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: prefersReduced ? 0.1 : 0.25 }}
+                  >
+                    {NAV_ITEMS.map((item, idx) => {
+                      const active = pathname === item.href;
+                      return (
+                        <motion.li
+                          key={item.href}
+                          style={{ position: 'relative' }}
+                          initial={{ opacity: 0, y: 3 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ delay: prefersReduced ? 0 : idx * 0.06, duration: 0.28 }}
+                        >
+                          <TransitionLink
+                            href={item.href}
+                            className={`sword-link ${active ? 'is-active' : ''}`}
+                            style={{ position: 'relative', zIndex: 1, display: 'inline-block' }}
+                            aria-current={active ? 'page' : undefined}
+                          >
+                            {active && (
+                              <motion.span
+                                layoutId="nav-active-blob"
+                                className="sword-link-blob"
+                                transition={
+                                  prefersReduced
+                                    ? { duration: 0 }
+                                    : { type: 'spring', stiffness: 340, damping: 20, mass: 0.85 }
+                                }
+                              />
+                            )}
+                            {item.label}
+                          </TransitionLink>
+                        </motion.li>
+                      );
+                    })}
+                  </motion.ul>
+                </>
+              )}
+            </AnimatePresence>
 
-          {/* LAYER 3: Animated Scabbard (slides horizontally completely out of viewport) */}
-          <motion.img
-            ref={scabbardRef}
-            src="/sword/scabbard.png"
-            alt=""
-            aria-hidden="true"
-            className="sword-scabbard-layer"
-            initial={{ x: 0 }}
-            animate={{ x: scabbardOffscreen ? offscreenX : 0 }}
-            transition={{
-              duration: prefersReduced
-                ? 0.12
-                : scabbardOffscreen
-                  ? REVEAL_DURATION_MS / 1000
-                  : COVER_DURATION_MS / 1000,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-          />
+            {/* LAYER 3: Scabbard slides off the blade. Sheath artwork is unchanged. */}
+            <motion.img
+              ref={scabbardRef}
+              src="/sword/scabbard.png"
+              alt=""
+              aria-hidden="true"
+              className="sword-scabbard-layer"
+              initial={{ x: 0 }}
+              animate={{ x: scabbardOffscreen ? offscreenX : 0 }}
+              transition={{
+                duration: prefersReduced
+                  ? 0.12
+                  : scabbardOffscreen
+                    ? REVEAL_DURATION_MS / 1000
+                    : COVER_DURATION_MS / 1000,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            />
+          </div>
         </nav>
       </div>
 
